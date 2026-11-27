@@ -1,0 +1,955 @@
+\documentclass[11pt, answers, addpoints]{exam}
+\usepackage[utf8]{inputenc}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{tfrupee}
+\usepackage{lmodern}
+\usepackage{tgpagella}
+\usepackage[T1]{fontenc}
+\usepackage[tmargin=1in, bmargin=1in, lmargin=0.75in, rmargin=0.75in]{geometry}
+\setlength{\emergencystretch}{3em}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{dsfont}
+\newcommand{\indic}{\mathds{1}}
+\usepackage{graphicx}
+\usepackage{xcolor}					% Necessary for \shaded solutions
+\usepackage{polynom}
+\usepackage{verbatim}
+\usepackage{booktabs}
+\usepackage{listings}
+\lstset{
+    backgroundcolor=\color{gray!10},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    breaklines=true,
+    basicstyle=\small\ttfamily,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!50!black},
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    frame=none,
+    xleftmargin=16pt,
+}
+\lstdefinestyle{Rcode}{language=R}
+\lstdefinestyle{Rout}{language=, numbers=none, basicstyle=\footnotesize\ttfamily}
+\lstdefinestyle{Pycode}{language=Python}
+\usepackage{textcomp}
+\usepackage{upquote}
+
+\usepackage{nicematrix}
+\usepackage{csquotes}\MakeOuterQuote{"}
+\qformat{\textbf{Problem \thequestion}\quad (\thepoints)\hfill}
+\newcommand{\ind}{\perp\!\!\!\!\perp} 
+\newtheorem{theorem}{Theorem}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=blue,
+    pdftitle={DH607 Assignment 02},
+    pdfpagemode=FullScreen,
+    }
+\pagestyle{headandfoot}
+\firstpageheader{}{}{}
+\runningheader{DH607 Autumn 2026: Assignment 02}{}{Page \thepage\ of \numpages}
+\runningheadrule
+\runningfooter{}{}{}
+\qformat{\textbf{Question \thequestion}\hfill \fbox{\emph{\totalpoints\ points}}}
+\bracketedpoints
+
+\begin{document}
+\begin{center}
+
+     \textbf{DH607 Autumn 2026: Introduction to Computational Multi-omics | IIT Bombay\vskip 0.15in Assignment 02} \\ 
+     Based on \href{https://saket-choudhary.me/DH607/files/Lecture_03C_DH607_Autumn_2026.pdf}{Lecture 03C}, \href{https://saket-choudhary.me/DH607/files/Lecture_04A_DH607_Autumn_2026.pdf}{Lecture 04A}, \href{https://docs.google.com/presentation/d/1uPtLtBq4r64gj6VfbjEAB9pSndymaPdMz8NE07Qb95g/edit?usp=sharing}{Lecture 04B/04C}, and \href{https://docs.google.com/presentation/d/1acXUxLcrLNlBAzyXiSqKKk4n9HvvnYioOUKCoRK6cPM/edit?usp=sharing}{Lecture 05A}
+\end{center}
+
+\textbf{Instructions:}
+\begin{itemize}
+    \item Submit your solutions via \href{https://www.gradescope.com/}{GradeScope} by \textbf{11:59PM (IST) Thursday, $3^{rd}$ September 2026.}
+    \item A LaTeX template is available \href{https://www.overleaf.com/read/brpqxxxtsthm#e2a0a4}{here}. You can also use Google Docs or MS Word for writing your responses (handwritten/typed), but there is no template for it.
+    \item In-person submissions will not be entertained. 
+    \item Please upload a single PDF file on GradeScope. 
+    \item Your programming question should also be uploaded as part of your PDF. You can use Jupyter/Colab to create an HTML output and convert that to PDF (using the print option) or use \href{https://quarto.org/}{Quarto} (works with both Jupyter and RStudio).
+    \item If you are writing the solutions by hand, please use a pen. Pencil submissions are difficult to read when scanned. 
+
+    \item For scanning handwritten solutions (only for programming questions), you can use Adobe Scan or Kaagaz Scanner, which can directly output PDFs. 
+    \item For merging PDF files, you can use this \href{https://smallpdf.com/merge-pdf}{online service} or \href{https://www.pdflabs.com/tools/pdftk-the-pdf-toolkit/}{PDFtk} or \href{https://www.stirlingpdf.com/}{Stirling PDF}. You can include them in LaTeX using the \href{https://www.overleaf.com/learn/latex/Inserting_Images}{figure} tag.
+    \item Late submissions are allowed with a 10\% per-day penalty for a maximum of 3 days.
+    \item Please mention the name(s) of people, including your LLM friends, with whom you collaborated and what exactly you discussed. 
+    \item You can raise questions related to the assignment on \href{https://piazza.com/iit_bombay/fall2026/dh607}{Piazza} - please tag these as `assignment\_2`.
+    \item You can also use Word/Google Docs for writing out your answers or pasting your handwritten answers, but the final submission must be ONE and only ONE PDF.
+\end{itemize}
+\begin{center}
+\vspace*{1cm}
+\noindent
+Name: {Nirav Rajendra Bhattad}\\
+\vspace*{1cm}
+Roll number: {23B3307}\\
+\vspace*{1cm}
+Collaborator 1: {Claude, used as an LLM collaborator for Question 1 (code), and almost all theory questions}\\
+\vspace*{1cm}
+Collaborator 2: {None}\\
+\vspace*{0.5cm}
+% Collaborator 3: {OpenAI Codex, used as an LLM collaborator}\\
+% \vspace*{0.5cm}
+% \begin{minipage}{0.9\textwidth}
+% \small \textbf{What was discussed with the LLMs:} drafting and editing of the written
+% solutions and the \LaTeX{} source; implementation and debugging of the Needleman-Wunsch
+% notebook; independent re-derivation and checking of the numerical answers in questions 3, 4,
+% 5, 8, 9 and 10; live reproduction of the BLAST searches in question 6; and a critical audit
+% of the mathematical, computational and biological claims. The audit corrected the copy-number
+% discussion in question 7, the local/global comparison in question 5, the bit-score to E-value
+% relation in question 6 and an arithmetic slip in question 4. All BLAST searches reported in
+% question 6 were run against NCBI \texttt{nr}; the results are as returned by the server.
+% \end{minipage}\\
+
+\end{center}
+
+\clearpage
+  
+\begin{questions}
+\question[70] \textbf{Aligning from scratch}. Implement the Needleman-Wunsch algorithm. There are 70 points in total spread across subparts a-k with 10 BONUS points for part l. The template notebook (Python) \href{https://colab.research.google.com/drive/1BDXwcmROzoDV9OoPMLtLyQpASR7nZ9qw?usp=sharing}{here}. You can create a copy of this notebook. It has a template for you to fill in your code. For submission, include a clickable link to your finished notebook (it should be publicly accessible) and paste it as an answer to this question in your PDF.
+
+\begin{solution}
+Finished notebook (public link): \href{https://colab.research.google.com/gist/Nirraaav/2810e989c7df1bb819fb672772dad243/DH607_Assignment02_Problem01.ipynb}{\texttt{DH607\_Assignment02\_Problem01.ipynb}} or or \href{https://colab.research.google.com/drive/1PPxQnPkalXSBy4whXPzC028Tm4ffnZKU?usp=sharing}{here}
+
+Throughout, \texttt{row\_seq} is stacked down the rows ($i$) and \texttt{col\_seq} across the columns ($j$). A traceback entry \texttt{go\_diagonal} means the cell was reached from $(i-1,j-1)$, \texttt{go\_up} from $(i-1,j)$, which puts a row base against a gap, and \texttt{go\_left} from $(i,j-1)$, which puts a column base against a gap.
+
+\textbf{(a) Scoring two nucleotides.} Two bases are either the same or they are different, so a single comparison settles the score. Gaps are charged \texttt{gap\_score} inside the recurrence and never reach this function.
+\begin{lstlisting}[style=Pycode]
+def score_match_mismatch(row_nucleotide, col_nucleotide, match_score, mismatch_score):
+  if row_nucleotide == col_nucleotide:
+    return match_score
+  else:
+    return mismatch_score
+
+print(score_match_mismatch('A', 'C', 1,-1))
+\end{lstlisting}
+\begin{lstlisting}[style=Rout]
+-1
+\end{lstlisting}
+
+\textbf{(b) Initialising $S$.} The cell $(i,0)$ is the alignment of the first $i$ row bases against nothing at all, so it costs $i$ gaps, and the first row works the same way. That gives $S(i,0)=i\cdot d$, $S(0,j)=j\cdot d$ and $S(0,0)=0$.
+\begin{lstlisting}[style=Pycode]
+def initialize_score_matrix_nw(row_seq_length, col_seq_length, gap_score):
+  s = [[0 for j in range(1+col_seq_length)] for i in range(1+row_seq_length)]
+
+  # column 0: the first i row bases are all aligned to gaps
+  for i in range(1+row_seq_length):
+    s[i][0] = i * gap_score
+
+  # row 0: the first j column bases are all aligned to gaps
+  for j in range(1+col_seq_length):
+    s[0][j] = j * gap_score
+
+  return s
+
+print(initialize_score_matrix_nw(3, 3, -1))
+\end{lstlisting}
+\begin{lstlisting}[style=Rout]
+[[0, -1, -2, -3], [-1, 0, 0, 0], [-2, 0, 0, 0], [-3, 0, 0, 0]]
+\end{lstlisting}
+
+\textbf{(c) The algorithm.} Once the borders are set, every other cell has exactly three predecessors, so I fill the matrix row by row, take the best of the three and store which move won. Ties are kept in the order diagonal, up, left, so the function hands back one optimal path.
+\begin{lstlisting}[style=Pycode]
+def run_needleman_wunsch(row_seq, col_seq, score_function, gap_score, match_score, mismatch_score):
+  row_seq_length = len(row_seq)
+  col_seq_length = len(col_seq)
+
+  s = initialize_score_matrix_nw(row_seq_length, col_seq_length, gap_score)
+
+  # the first row and the first column can only have been reached by gaps
+  traceback_matrix = [['' for j in range(1+col_seq_length)] for i in range(1+row_seq_length)]
+  traceback_matrix[0][0] = 'done'
+  for i in range(1, 1+row_seq_length):
+    traceback_matrix[i][0] = 'go_up'
+  for j in range(1, 1+col_seq_length):
+    traceback_matrix[0][j] = 'go_left'
+
+  for i in range(1, row_seq_length+1):
+    for j in range(1, col_seq_length+1):
+      col_base = col_seq[j-1]
+      row_base = row_seq[i-1]
+
+      diagonal_score = s[i-1][j-1] + score_function(row_base, col_base, match_score, mismatch_score)
+      up_score = s[i-1][j] + gap_score
+      left_score = s[i][j-1] + gap_score
+
+      best_score = max(diagonal_score, up_score, left_score)
+      s[i][j] = best_score
+
+      # ties are broken diagonal > up > left, so one optimal path comes back
+      if best_score == diagonal_score:
+        traceback_matrix[i][j] = 'go_diagonal'
+      elif best_score == up_score:
+        traceback_matrix[i][j] = 'go_up'
+      else:
+        traceback_matrix[i][j] = 'go_left'
+
+  return traceback_matrix, s
+
+# DO NOT DELETE THIS
+print(run_needleman_wunsch(row_seq = 'AA', col_seq = 'AT', score_function = score_match_mismatch, gap_score = -2, match_score = 2, mismatch_score = -1))
+\end{lstlisting}
+\begin{lstlisting}[style=Rout]
+([['done', 'go_left', 'go_left'], ['go_up', 'go_diagonal', 'go_left'], ['go_up', 'go_diagonal', 'go_diagonal']], [[0, -2, -4], [-2, 2, 0], [-4, 0, 1]])
+\end{lstlisting}
+
+\textbf{(d) Reading off the alignment.} The last cell holds the score of the whole alignment, so the traceback starts there and walks backwards, writing one column of the alignment at each step and stopping at $(0,0)$.
+\begin{lstlisting}[style=Pycode]
+def get_aligned_seqs(traceback_matrix, row_seq, col_seq):
+  i = len(row_seq)
+  j = len(col_seq)
+  col_seq_aligned = ''
+  row_seq_aligned = ''
+
+  while (i>0 or j>0):
+    move = traceback_matrix[i][j]
+
+    if move == 'go_diagonal':
+      # both bases are used up in this column of the alignment
+      row_seq_aligned = row_seq[i-1] + row_seq_aligned
+      col_seq_aligned = col_seq[j-1] + col_seq_aligned
+      i = i - 1
+      j = j - 1
+    elif move == 'go_up':
+      # a row base against a gap
+      row_seq_aligned = row_seq[i-1] + row_seq_aligned
+      col_seq_aligned = '-' + col_seq_aligned
+      i = i - 1
+    elif move == 'go_left':
+      # a column base against a gap
+      row_seq_aligned = '-' + row_seq_aligned
+      col_seq_aligned = col_seq[j-1] + col_seq_aligned
+      j = j - 1
+    else:
+      raise ValueError(f"Invalid traceback move {move!r} at cell ({i}, {j})")
+
+  return row_seq_aligned, col_seq_aligned
+\end{lstlisting}
+
+\textbf{(e)--(i) Alignments printed by the driver cells.} In each block the first line is \texttt{col\_seq} and the second is \texttt{row\_seq}, in the order the notebook prints them.
+\begin{lstlisting}[style=Rout]
+(e) WHY vs WHAT, gap = -2, match = 1, mismatch = -1
+    WHAT
+    WH-Y
+
+(f) GCATGCT vs GATTACA, gap = -2, match = 1, mismatch = -1
+    GATTACA
+    GCATGCT
+
+(g) GCATGCT vs GATTACA, gap = -1, match = 1, mismatch = -1
+    G-ATTACA
+    GCA-TGCT
+
+(h) GTTTGACCAGCC vs CTGACCCACCGC, gap = -1, match = 2, mismatch = -1
+    --CTGACCCACCGC
+    GTTTGA-CCAGC-C
+
+(i) GATACCA vs GCATGCT, gap = -1, match = 2, mismatch = -2
+    GCAT-GCT
+    G-ATACCA
+\end{lstlisting}
+The text above the cell for (i) asks for a mismatch score of $-1$, while the cell itself sets \texttt{mismatch\_score = -2} and is marked as not to be edited, so the value reported here is the one the cell runs with.
+
+\textbf{(j) Transitions and transversions.} A transition keeps the base inside its own group, purine to purine or pyrimidine to pyrimidine. Any other mismatch swaps a purine for a pyrimidine, so testing group membership catches all four transversion pairs at once.
+\begin{lstlisting}[style=Pycode]
+def score_match_mismatch2(row_nucleotide, col_nucleotide, match_score, transition_score, transversion_score):
+  purines = 'AG'
+  pyrimidines = 'CT'
+
+  if row_nucleotide == col_nucleotide:
+    return match_score
+  if row_nucleotide in purines and col_nucleotide in purines:
+    return transition_score
+  if row_nucleotide in pyrimidines and col_nucleotide in pyrimidines:
+    return transition_score
+  return transversion_score
+
+print(score_match_mismatch2('A', 'A', 2, -1, -2))   # match
+print(score_match_mismatch2('A', 'G', 2, -1, -2))   # transition
+print(score_match_mismatch2('A', 'T', 2, -1, -2))   # transversion
+\end{lstlisting}
+\begin{lstlisting}[style=Rout]
+2
+-1
+-2
+\end{lstlisting}
+
+\textbf{(k) Needleman-Wunsch with the new scoring function.} The scoring function now takes two mismatch scores instead of one, so the only line that changes is the call to it.
+\begin{lstlisting}[style=Pycode]
+def run_needleman_wunsch2(row_seq, col_seq, score_function, gap_score, match_score, transition_score, transversion_score):
+  row_seq_length = len(row_seq)
+  col_seq_length = len(col_seq)
+
+  s = initialize_score_matrix_nw(row_seq_length, col_seq_length, gap_score)
+
+  traceback_matrix = [['' for j in range(1+col_seq_length)] for i in range(1+row_seq_length)]
+  traceback_matrix[0][0] = 'done'
+  for i in range(1, 1+row_seq_length):
+    traceback_matrix[i][0] = 'go_up'
+  for j in range(1, 1+col_seq_length):
+    traceback_matrix[0][j] = 'go_left'
+
+  for i in range(1, row_seq_length+1):
+    for j in range(1, col_seq_length+1):
+      col_base = col_seq[j-1]
+      row_base = row_seq[i-1]
+
+      diagonal_score = s[i-1][j-1] + score_function(row_base, col_base, match_score, transition_score, transversion_score)
+      up_score = s[i-1][j] + gap_score
+      left_score = s[i][j-1] + gap_score
+
+      best_score = max(diagonal_score, up_score, left_score)
+      s[i][j] = best_score
+
+      if best_score == diagonal_score:
+        traceback_matrix[i][j] = 'go_diagonal'
+      elif best_score == up_score:
+        traceback_matrix[i][j] = 'go_up'
+      else:
+        traceback_matrix[i][j] = 'go_left'
+
+  return traceback_matrix, s
+\end{lstlisting}
+For \texttt{row\_seq = \textquotedbl GCATGCT\textquotedbl}, \texttt{col\_seq = \textquotedbl GATTACA\textquotedbl} with \texttt{gap\_score = -1}, \texttt{match\_score = 2}, \texttt{transition\_score = -1} and \texttt{transversion\_score = -2}, the driver cell prints \texttt{row\_seq} first:
+\begin{lstlisting}[style=Rout]
+GCA-TGCT
+G-ATTACA
+\end{lstlisting}
+The score is 3: four matches at $+2$, two gaps at $-1$, the G/A transition at $-1$ and the T/A transversion at $-2$.
+
+\textbf{(l) BONUS: printing the two matrices.} The rows and columns are labelled with the two sequences so that a cell can be read off against the bases it belongs to.
+\begin{lstlisting}[style=Pycode]
+def pretty_print_score_matrix(score_matrix, row_seq='', col_seq=''):
+  col_labels = ['-'] + list(col_seq)
+  row_labels = ['-'] + list(row_seq)
+
+  print('    ' + ''.join('{:>5}'.format(base) for base in col_labels))
+  for index, row in enumerate(score_matrix):
+    label = row_labels[index] if index < len(row_labels) else ' '
+    print('{:>4}'.format(label) + ''.join('{:>5}'.format(value) for value in row))
+
+
+def pretty_print_traceback_matrix(traceback_matrix, row_seq='', col_seq=''):
+    # arrow_up, arrow_left and arrow_diag_up come from the cell above
+    arrows = {'go_up': arrow_up, 'go_left': arrow_left, 'go_diagonal': arrow_diag_up,
+              'done': '*', '': ' '}
+
+    col_labels = ['-'] + list(col_seq)
+    row_labels = ['-'] + list(row_seq)
+
+    print('    ' + ''.join('{:>4}'.format(base) for base in col_labels))
+    for index, row in enumerate(traceback_matrix):
+      label = row_labels[index] if index < len(row_labels) else ' '
+      print('{:>4}'.format(label) + ''.join('{:>4}'.format(arrows[move]) for move in row))
+\end{lstlisting}
+Run on the matrices built in part (k), that is \texttt{row\_seq = \textquotedbl GCATGCT\textquotedbl} and \texttt{col\_seq = \textquotedbl GATTACA\textquotedbl}, the score matrix prints as
+\begin{lstlisting}[style=Rout]
+        -    G    A    T    T    A    C    A
+   -    0   -1   -2   -3   -4   -5   -6   -7
+   G   -1    2    1    0   -1   -2   -3   -4
+   C   -2    1    0    0   -1   -2    0   -1
+   A   -3    0    3    2    1    1    0    2
+   T   -4   -1    2    5    4    3    2    1
+   G   -5   -2    1    4    3    3    2    1
+   C   -6   -3    0    3    3    2    5    4
+   T   -7   -4   -1    2    5    4    4    3
+\end{lstlisting}
+and the traceback matrix, whose arrows lead from the bottom right cell back to $(0,0)$, as
+\begin{table}[H]
+\begin{center}
+\begin{tabular}{c|cccccccc}
+ & \textbf{-} & \textbf{G} & \textbf{A} & \textbf{T} & \textbf{T} & \textbf{A} & \textbf{C} & \textbf{A} \\ \hline
+\textbf{-} & $*$ & $\leftarrow$ & $\leftarrow$ & $\leftarrow$ & $\leftarrow$ & $\leftarrow$ & $\leftarrow$ & $\leftarrow$ \\
+\textbf{G} & $\uparrow$ & $\nwarrow$ & $\leftarrow$ & $\leftarrow$ & $\leftarrow$ & $\leftarrow$ & $\leftarrow$ & $\leftarrow$ \\
+\textbf{C} & $\uparrow$ & $\uparrow$ & $\nwarrow$ & $\nwarrow$ & $\nwarrow$ & $\leftarrow$ & $\nwarrow$ & $\leftarrow$ \\
+\textbf{A} & $\uparrow$ & $\uparrow$ & $\nwarrow$ & $\leftarrow$ & $\leftarrow$ & $\nwarrow$ & $\leftarrow$ & $\nwarrow$ \\
+\textbf{T} & $\uparrow$ & $\uparrow$ & $\uparrow$ & $\nwarrow$ & $\nwarrow$ & $\leftarrow$ & $\leftarrow$ & $\uparrow$ \\
+\textbf{G} & $\uparrow$ & $\nwarrow$ & $\uparrow$ & $\uparrow$ & $\nwarrow$ & $\nwarrow$ & $\leftarrow$ & $\nwarrow$ \\
+\textbf{C} & $\uparrow$ & $\uparrow$ & $\uparrow$ & $\uparrow$ & $\nwarrow$ & $\uparrow$ & $\nwarrow$ & $\leftarrow$ \\
+\textbf{T} & $\uparrow$ & $\uparrow$ & $\uparrow$ & $\nwarrow$ & $\nwarrow$ & $\leftarrow$ & $\uparrow$ & $\nwarrow$ \\
+\end{tabular}
+\end{center}
+\end{table}
+\end{solution}
+
+
+\question[5] \textbf{Number of alignments.} The number of possible global alignments between two sequences of length $m$ and $n$  is given by ${n +m \choose {\min(m,n)}}$. Derive the total (simplified) number of alignments for the simpler case when $m=n$.  (HINT: Stirling's approximation for large $x$ is given by $x! \sim \left(2\pi \right)^{0.5} x^{x+\frac{1}{2}}e^{-x} $ )
+
+\begin{solution}
+With $m=n$ the count is $\binom{2n}{n}=\dfrac{(2n)!}{n!\,n!}$.
+
+Putting $x! \sim \sqrt{2\pi}\,x^{x+\frac{1}{2}}e^{-x}$ into the numerator and into each factorial of the denominator,
+\begin{align*}
+(2n)! &\sim \sqrt{2\pi}\,(2n)^{2n+\frac{1}{2}}e^{-2n} = \sqrt{2\pi}\;2^{2n+\frac{1}{2}}\,n^{2n+\frac{1}{2}}\,e^{-2n},\\
+(n!)^2 &\sim \left(\sqrt{2\pi}\,n^{n+\frac{1}{2}}e^{-n}\right)^2 = 2\pi\,n^{2n+1}e^{-2n}.
+\end{align*}
+On dividing, the $e^{-2n}$ factors cancel and the powers of $n$ leave $n^{-\frac{1}{2}}$:
+\[
+\binom{2n}{n} \sim \frac{\sqrt{2\pi}\;2^{2n}\,2^{\frac{1}{2}}\,n^{2n+\frac{1}{2}}}{2\pi\,n^{2n+1}}
+= \frac{2^{2n}\sqrt{2}}{\sqrt{2\pi}\,\sqrt{n}}
+= \boxed{\frac{4^{n}}{\sqrt{\pi n}}}
+\]
+% The number of alignments therefore grows like $4^{n}$, with only a $\sqrt{n}$ in the denominator to slow it down.
+
+% A remark on the formula supplied. $\binom{m+n}{\min(m,n)}$ counts monotone lattice paths made only of up and left steps. Interpreted as pairwise alignments, these paths contain only residue--gap columns and no diagonal residue--residue columns. The full count of global alignments, allowing a diagonal, an up and a left move at every cell, is the Delannoy number
+% \[
+% D(m,n)=\sum_{k=0}^{\min(m,n)}\binom{m}{k}\binom{n}{k}2^{k},
+% \]
+% which gives $D(1,1)=3$ against the $\binom{2}{1}=2$ of the supplied formula. For $m=n$, its complete leading asymptotic is
+% \[
+% D(n,n)\sim \frac{1+\sqrt{2}}{2\sqrt{\pi\sqrt{2}}}\,
+% \frac{(3+2\sqrt{2})^n}{\sqrt{n}},
+% \]
+% so its exponential growth base is $3+2\sqrt{2}\approx 5.83$. The derivation above follows the formula as given in the question.
+\end{solution}
+\clearpage
+
+\question[20] \textbf{Blowing your way through Blosum}\\
+\label{qsubstitution}
+This question aims to teach you how to create a scoring matrix for nucleotides (A,C,G,T) based on high confidence mutliple sequence alignment (MSA) block, something we could not cover during the class.  We will use the same strategy followed in creating \textbf{Blosum} matrix. It involves six steps.
+\begin{enumerate}
+\item Calculate the probability of occurrence ($p_i$) for each nucleotide $i$, given by:
+$$
+p_i = \frac{ \text{number of occurences of nucleotide } i \text{ in the block}}{\text{total number of nucleotides in the block}} , \text{where }i = \text{A,C,G,T}.
+$$
+At this step, we have determined: $\{p_A,p_C,p_G,p_T\}$. 
+\item Count pair frequencies $c_{ij}^{(k)}$ for each pair of nucleotide $i$ and $j$, for each column $k$ of the block. Note: if $n$ sequences are aligned, there are ${n\choose 2} = n(n-1)/2$ pairs for each column. Then sum the scores across all columns 
+$$
+c_{ij} = \sum_{k} c_{ij}^{(k)}.
+$$
+Enter the pair frequencies to fill up a lower triangle matrix. After this step, your matrix will look like this ( but the entries shown here are not the actual values):
+\begin{table}[!htb]
+\begin{center}
+\begin{tabular}{lllll}
+\textbf{}  & \textbf{A} & \textbf{C} & \textbf{G} & \textbf{T} \\
+\textbf{A} & 15         &            &            &            \\
+\textbf{C} & 7          & 10         &            &            \\
+\textbf{G} & 2          & 3          & 8          &            \\
+\textbf{T} & 8          & 7          & 3          & 9         
+\end{tabular}
+\end{center}
+\end{table}
+\item Normalize the pair frequencies so that they will sum to 1.
+If $q_{ij}$ is the normalized pair frequency, then
+$$
+q_{ij} = \frac{c_{ij}}{T},
+$$
+$$
+ \text{where } T = \sum_{i \geq j} c_{ij} = \frac{w \times n(n-1)}{2},
+\text{ where } w = \text{ number of columns, } n = \text{number of sequences}.
+$$
+For the above shown matrix, $T=72$ and $q_{AC}=\frac{7}{72}$.
+\item Calculate the expected probability for each $(i,j)$ pair (assuming independence):
+\begin{align*}
+e_{ii} & = p_{i}^2, \\
+e_{ij} & = p_{i} \times p_{j} + p_{j} \times p_{i} = 2 \times p_{i} \times p_{j} \text{  }  (i \neq j).
+\end{align*}
+$p_{i}$ is the probability calculated in step 1. For example, $e_{AC} = 2 p_{A} \times p_{C}$.
+\item Create log-odds score matrix. For each entry $(i,j)$, the log odds score can be calculated by:
+$$
+s_{ij} = \log_2(\frac{q_{ij}}{e_{ij}}).
+$$
+\item Substitution matrix: The final score stored in the Blosum matrix is obtained by rounding to the nearest integer after multiplying by $2$.
+$$
+matrixScore  =  \text{(rounded) }2 \times s_{ij}.
+$$
+And we have the Blosum matrix.
+\end{enumerate}
+Now following steps 1-6, \textbf{create a substitution scoring matrix} for the given MSA block:
+\begin{center}
+\texttt{ACTGCC}\\
+\texttt{AGTGAC}\\
+\texttt{TCTTGT}\\
+\end{center}
+The answers to some of the steps are partially completed below to help you with the steps.
+\begin{itemize}
+\item ${p_A=0.167, p_C=0.278, p_G=?, p_T=?}$
+\end{itemize}
+\begin{itemize}
+\leftskip-0.25in
+\item Frequency matrix:
+\begin{table}[!htb]
+\begin{tabular}{lllll}
+\textbf{}  & \textbf{A} & \textbf{C} & \textbf{G} & \textbf{T} \\
+\textbf{A} & 1          &           &           &           \\
+\textbf{C} & 1          & 2          &           &           \\
+\textbf{G} & 1          & 3          & ?          &           \\
+\textbf{T} & ?          & ?          & ?          & ?         
+\end{tabular}
+\end{table}
+\item Normalized frequency matrix \hspace{1cm} log odds score matrix:
+\begin{table}[!htb]
+\begin{tabular}{lllllllllllll}
+           & \textbf{A} & \textbf{C} & \textbf{G} & \textbf{T} &  &  &  &            & \textbf{A} & \textbf{C} & \textbf{G} & \textbf{T} \\
+\textbf{A} & 0.056      &            &            &            &  &  &  & \textbf{A} & 1          &            &            &            \\
+\textbf{C} & 0.056      & 0.111      &            &            &  &  &  & \textbf{C} & ?          & 0.53       &            &            \\
+\textbf{G} & 0.056      & 0.167      & ?          &            &  &  &  & \textbf{G} & -0.42      & 0.43       & ?          &            \\
+\textbf{T} & ?          & ?          & ?          & ?          &  &  &  & \textbf{T} & ?          & ?          & ?          & ?         
+\end{tabular}
+\end{table}
+\end{itemize}
+
+\begin{solution}
+% make the booktabs rules meet the vertical rule with no gap
+\setlength{\aboverulesep}{0pt}\setlength{\belowrulesep}{0pt}\setlength{\extrarowheight}{.75ex}
+The block has $n=3$ sequences and $w=6$ columns.
+
+\textbf{Step 1: base probabilities.} The block holds $3\times 6 = 18$ nucleotides. Counting each letter across the three sequences, A appears 3 times, C 5 times, G 4 times and T 6 times, so
+\[
+p_A = \tfrac{3}{18} = 0.1667,\qquad p_C = \tfrac{5}{18} = 0.2778,\qquad p_G = \tfrac{4}{18} = 0.2222,\qquad p_T = \tfrac{6}{18} = 0.3333.
+\]
+
+\textbf{Step 2: pair counts.} Each column gives $\binom{3}{2}=3$ pairs, so there are $T = 6\times 3 = 18$ pairs altogether. Going column by column:
+\begin{center}
+\begin{tabular}{c|lll}
+\toprule
+Column & Bases & Pairs & Contribution \\
+\midrule
+1 & A, A, T & AA, AT, AT & $c_{AA}{+}1$, $c_{TA}{+}2$ \\
+2 & C, G, C & CG, CC, GC & $c_{CC}{+}1$, $c_{GC}{+}2$ \\
+3 & T, T, T & TT, TT, TT & $c_{TT}{+}3$ \\
+4 & G, G, T & GG, GT, GT & $c_{GG}{+}1$, $c_{TG}{+}2$ \\
+5 & C, A, G & CA, CG, AG & $c_{CA}{+}1$, $c_{GC}{+}1$, $c_{GA}{+}1$ \\
+6 & C, C, T & CC, CT, CT & $c_{CC}{+}1$, $c_{TC}{+}2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Adding the six columns gives the frequency matrix, and its entries sum to 18 as they should:
+\begin{table}[H]
+\begin{center}
+\begin{tabular}{l|llll}
+\toprule
+$c_{ij}$   & \textbf{A} & \textbf{C} & \textbf{G} & \textbf{T} \\
+\midrule
+\textbf{A} & 1          &            &            &            \\
+\textbf{C} & 1          & 2          &            &            \\
+\textbf{G} & 1          & 3          & 1          &            \\
+\textbf{T} & 2          & 2          & 2          & 3         \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\textbf{Step 3: normalised pair frequencies.} Divide every entry by $T=18$.
+\begin{table}[H]
+\begin{center}
+\begin{tabular}{l|llll}
+\toprule
+$q_{ij}$   & \textbf{A} & \textbf{C} & \textbf{G} & \textbf{T} \\
+\midrule
+\textbf{A} & 0.0556     &            &            &            \\
+\textbf{C} & 0.0556     & 0.1111     &            &            \\
+\textbf{G} & 0.0556     & 0.1667     & 0.0556     &            \\
+\textbf{T} & 0.1111     & 0.1111     & 0.1111     & 0.1667    \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\textbf{Step 4: expected pair probabilities.} $e_{ii}=p_i^2$ and $e_{ij}=2p_ip_j$ for $i\neq j$.
+\begin{table}[H]
+\begin{center}
+\begin{tabular}{l|llll}
+\toprule
+$e_{ij}$   & \textbf{A} & \textbf{C} & \textbf{G} & \textbf{T} \\
+\midrule
+\textbf{A} & 0.0278     &            &            &            \\
+\textbf{C} & 0.0926     & 0.0772     &            &            \\
+\textbf{G} & 0.0741     & 0.1235     & 0.0494     &            \\
+\textbf{T} & 0.1111     & 0.1852     & 0.1481     & 0.1111    \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\textbf{Step 5: log-odds scores.} $s_{ij}=\log_2(q_{ij}/e_{ij})$. For instance $s_{AA}=\log_2(0.0556/0.0278)=\log_2 2 = 1.0000$ and $s_{CA}=\log_2(0.0556/0.0926)=\log_2 0.6000=-0.7370$.
+\begin{table}[H]
+\begin{center}
+\begin{tabular}{l|llll}
+\toprule
+$s_{ij}$   & \textbf{A} & \textbf{C} & \textbf{G} & \textbf{T} \\
+\midrule
+\textbf{A} & 1.0000     &            &            &            \\
+\textbf{C} & $-0.7370$  & 0.5261     &            &            \\
+\textbf{G} & $-0.4150$  & 0.4330     & 0.1699     &            \\
+\textbf{T} & 0.0000     & $-0.7370$  & $-0.4150$  & 0.5850    \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+
+\textbf{Step 6: substitution matrix.} Multiply by 2 and round to the nearest integer.
+\begin{table}[H]
+\begin{center}
+\begin{tabular}{l|llll}
+\toprule
+$2s_{ij}$ (rounded) & \textbf{A} & \textbf{C} & \textbf{G} & \textbf{T} \\
+\midrule
+\textbf{A} & \textbf{2}  &             &             &            \\
+\textbf{C} & $-1$        & \textbf{1}  &             &            \\
+\textbf{G} & $-1$        & 1           & \textbf{0}  &            \\
+\textbf{T} & 0           & $-1$        & $-1$        & \textbf{1} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{table}
+\end{solution}
+
+\clearpage
+
+\question
+\textbf{Global sequence alignment}\\
+Given two sequences:
+\begin{center}
+\textbf{GCATAC} and \textbf{GATACA}
+\end{center}
+Using the substitution matrix from question \ref{qsubstitution} and
+gap penalty value $= -1$,
+\begin{parts}
+\part[10]
+Find the optimal global alignment(s). Partially filled dynamic program table is shown below:
+\begin{table}[!htbp]
+\begin{center}
+\begin{tabular}{llllllll}
+ & \textbf{-} & \textbf{G} & \textbf{C} & \textbf{A} & \textbf{T} & \textbf{A} & \textbf{C} \\ \cline{2-8} 
+\multicolumn{1}{l|}{\textbf{-}} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{} \\ \cline{2-8}
+% row 2
+\multicolumn{1}{l|}{\textbf{G}} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{-3} & \multicolumn{1}{l|}{-4} \\ \cline{2-8} 
+% row 3
+\multicolumn{1}{l|}{\textbf{A}} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{-1} & \multicolumn{1}{l|}{-1} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{-1} \\ \cline{2-8} 
+% row 4
+\multicolumn{1}{l|}{\textbf{T}} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{-2} & \multicolumn{1}{l|}{-2} & \multicolumn{1}{l|}{1} & \multicolumn{1}{l|}{3} & \multicolumn{1}{l|}{2} & \multicolumn{1}{l|}{1} \\ \cline{2-8} 
+\multicolumn{1}{l|}{\textbf{A}} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{} \\ \cline{2-8} 
+\multicolumn{1}{l|}{\textbf{C}} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{-1} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{6} \\ \cline{2-8} 
+%row 5
+\multicolumn{1}{l|}{\textbf{A}} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{-4} & \multicolumn{1}{l|}{-3} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{} & \multicolumn{1}{l|}{} \\ \cline{2-8} 
+\end{tabular}
+\end{center}
+\end{table}
+
+\part[5] Is there anything unusual in the optimal alignment? Comment.
+\end{parts}
+
+
+\begin{solution}
+\textbf{(a)} \texttt{GCATAC} runs along the columns and \texttt{GATACA} down the rows. With $s$ read off the matrix of question \ref{qsubstitution} and $d=-1$, the recurrence is
+\[
+S(i,j) = \max\{\,S(i-1,j-1)+s(x_i,y_j),\; S(i-1,j)-1,\; S(i,j-1)-1\,\},
+\]
+starting from $S(i,0)=-i$ and $S(0,j)=-j$. Filling the table row by row:
+\begin{table}[H]
+\begin{center}
+\begin{tabular}{llllllll}
+ & \textbf{-} & \textbf{G} & \textbf{C} & \textbf{A} & \textbf{T} & \textbf{A} & \textbf{C} \\ \cline{2-8}
+\multicolumn{1}{l|}{\textbf{-}} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{-1} & \multicolumn{1}{l|}{-2} & \multicolumn{1}{l|}{-3} & \multicolumn{1}{l|}{-4} & \multicolumn{1}{l|}{-5} & \multicolumn{1}{l|}{-6} \\ \cline{2-8}
+\multicolumn{1}{l|}{\textbf{G}} & \multicolumn{1}{l|}{-1} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{-1} & \multicolumn{1}{l|}{-2} & \multicolumn{1}{l|}{-3} & \multicolumn{1}{l|}{-4} \\ \cline{2-8}
+\multicolumn{1}{l|}{\textbf{A}} & \multicolumn{1}{l|}{-2} & \multicolumn{1}{l|}{-1} & \multicolumn{1}{l|}{-1} & \multicolumn{1}{l|}{2} & \multicolumn{1}{l|}{1} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{-1} \\ \cline{2-8}
+\multicolumn{1}{l|}{\textbf{T}} & \multicolumn{1}{l|}{-3} & \multicolumn{1}{l|}{-2} & \multicolumn{1}{l|}{-2} & \multicolumn{1}{l|}{1} & \multicolumn{1}{l|}{3} & \multicolumn{1}{l|}{2} & \multicolumn{1}{l|}{1} \\ \cline{2-8}
+\multicolumn{1}{l|}{\textbf{A}} & \multicolumn{1}{l|}{-4} & \multicolumn{1}{l|}{-3} & \multicolumn{1}{l|}{-3} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{2} & \multicolumn{1}{l|}{5} & \multicolumn{1}{l|}{4} \\ \cline{2-8}
+\multicolumn{1}{l|}{\textbf{C}} & \multicolumn{1}{l|}{-5} & \multicolumn{1}{l|}{-3} & \multicolumn{1}{l|}{-2} & \multicolumn{1}{l|}{-1} & \multicolumn{1}{l|}{1} & \multicolumn{1}{l|}{4} & \multicolumn{1}{l|}{6} \\ \cline{2-8}
+\multicolumn{1}{l|}{\textbf{A}} & \multicolumn{1}{l|}{-6} & \multicolumn{1}{l|}{-4} & \multicolumn{1}{l|}{-3} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{3} & \multicolumn{1}{l|}{5} \\ \cline{2-8}
+\end{tabular}
+\end{center}
+\end{table}
+The optimal score is $S(6,6)=5$. Tracing back from the bottom right cell, each step has a single predecessor, so there is one optimal alignment:
+\begin{verbatim}
+     G C A T A C -
+     - G A T A C A
+\end{verbatim}
+Its score comes to $-1 + s(C,G) + s(A,A) + s(T,T) + s(A,A) + s(C,C) - 1 = -1+1+2+1+2+1-1 = 5$, as expected.
+
+\textbf{(b)} Both sequences begin with G, yet the alignment leaves those G's unpaired and puts C against G instead. The cause is the matrix of question \ref{qsubstitution}: $s(G,G)=0$ while $s(C,G)=+1$, so a G/C mismatch scores higher than a G/G identity, whereas a substitution matrix should carry its largest entries on the diagonal. This is an artefact of the tiny training block: across its six columns G sat opposite C three times but opposite G only once, inflating $q_{GC}$ and deflating $q_{GG}$.
+\end{solution}
+\clearpage
+
+
+\question \textbf{Go local.}\\
+Keep the substitution matrix you built in question \ref{qsubstitution} and the gap penalty $=-1$, and keep the same two sequences \textbf{GCATAC} and \textbf{GATACA}.
+\begin{parts}
+    \part[2] Write down the Smith-Waterman recurrence and state the \emph{only} two places where it differs from the Needleman-Wunsch recurrence you used in the previous question.
+    \part[5] Fill the Smith-Waterman dynamic programming table and report the optimal local alignment(s) together with the score.
+    \part[3] Compare your local score with the global score from the previous question. Under what condition on the substitution matrix and gap penalty would the two alignments be identical? Answer in terms of the signs of the entries, not in words like "similar sequences".
+\end{parts}
+
+\begin{solution}
+\textbf{(a)} The recurrence is
+\[
+H(i,j) = \max \begin{cases}
+0 \\
+H(i-1,j-1) + s(x_i,y_j) \\
+H(i-1,j) + d \\
+H(i,j-1) + d
+\end{cases}
+\]
+It differs from Needleman-Wunsch in two places:
+\begin{enumerate}[label=(\roman*)]
+\item the extra $0$ inside the maximum, which resets a cell to zero the moment the running score would go negative, so a bad stretch is abandoned at that point;
+\item the boundary, $H(i,0)=H(0,j)=0$ in place of $-i$ and $-j$, so starting anywhere in either sequence is free.
+\end{enumerate}
+
+\textbf{(b)} Same substitution matrix, $d=-1$:
+\begin{table}[H]
+\begin{center}
+\begin{tabular}{llllllll}
+ & \textbf{-} & \textbf{G} & \textbf{C} & \textbf{A} & \textbf{T} & \textbf{A} & \textbf{C} \\ \cline{2-8}
+\multicolumn{1}{l|}{\textbf{-}} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{0} \\ \cline{2-8}
+\multicolumn{1}{l|}{\textbf{G}} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{1} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{1} \\ \cline{2-8}
+\multicolumn{1}{l|}{\textbf{A}} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{3} & \multicolumn{1}{l|}{2} & \multicolumn{1}{l|}{2} & \multicolumn{1}{l|}{1} \\ \cline{2-8}
+\multicolumn{1}{l|}{\textbf{T}} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{2} & \multicolumn{1}{l|}{4} & \multicolumn{1}{l|}{3} & \multicolumn{1}{l|}{2} \\ \cline{2-8}
+\multicolumn{1}{l|}{\textbf{A}} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{2} & \multicolumn{1}{l|}{3} & \multicolumn{1}{l|}{6} & \multicolumn{1}{l|}{5} \\ \cline{2-8}
+\multicolumn{1}{l|}{\textbf{C}} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{1} & \multicolumn{1}{l|}{1} & \multicolumn{1}{l|}{1} & \multicolumn{1}{l|}{2} & \multicolumn{1}{l|}{5} & \multicolumn{1}{l|}{7} \\ \cline{2-8}
+\multicolumn{1}{l|}{\textbf{A}} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{0} & \multicolumn{1}{l|}{3} & \multicolumn{1}{l|}{2} & \multicolumn{1}{l|}{4} & \multicolumn{1}{l|}{6} \\ \cline{2-8}
+\end{tabular}
+\end{center}
+\end{table}
+The largest entry is 7, at row C (position 5 of \texttt{GATACA}) and column C (position 6 of \texttt{GCATAC}), and no other cell holds that value. Walking back along the diagonal until a zero is reached gives one optimal local alignment, of score 7:
+\begin{verbatim}
+     C A T A C          (positions 2-6 of GCATAC)
+     G A T A C          (positions 1-5 of GATACA)
+\end{verbatim}
+Score: $s(C,G)+s(A,A)+s(T,T)+s(A,A)+s(C,C) = 1+2+1+2+1 = 7$.
+
+\textbf{(c)} The global optimum was 5, the local optimum is 7. The local alignment is the global one with its two terminal gaps dropped, and those gaps cost $-1$ each, which is exactly the difference of 2.
+
+For any $d\leq 0$ one has $H(i,j)\geq S(i,j)$ everywhere, so the local score is never below the global one. The two agree when no step of any path can lower the running score, that is when
+\[
+s(a,b)\geq 0 \ \text{ for all pairs}, \qquad d = 0 .
+\]
+Non-negative substitution entries leave no negative prefix or suffix worth trimming, and zero-cost gaps let any optimal local core be extended to both full sequences at no charge. If a single entry of the matrix is negative, or $d<0$, a local alignment can profitably discard a negative-scoring end and the two need not coincide.
+\end{solution}
+\clearpage
+
+
+\question \textbf{Ego blast on a button click.}  The goal of this question is to boost your ego and try to hack the E-values. You will never do this (and will never have to do this) in real life, so this is your opportunity to establish the supremacy of your name for a protein. Perform a \href{https://blast.ncbi.nlm.nih.gov/Blast.cgi?PROGRAM=blastp&PAGE_TYPE=BlastSearch&LINK_LOC=blasthome}{blastp} search with your name and note down the E-value.
+
+\begin{parts}
+    \part[8] Briefly describe what was your input sequence and any caveats associated with the input. Also provide the E-value you obtained. A typical E-value threshold for Blast hits is $1e-5$. Is your E-value above or below this threshold? What is the interpretation of E-value of your blasted name? 
+    \part[7] Append a few letters to your name with a few letters of your last name or your friend's/relative's/celebrity's name. How does the E-value of this new sequence compare to what you reported above? Comment on the trend in the E-values you observe.  
+\end{parts}
+
+
+\begin{solution}
+Both searches were run with \texttt{blastp} against \texttt{nr}, with the "automatically adjust parameters for short input sequences" box left ticked. Because both queries are shorter than 30 residues, BLAST used the \texttt{blastp-short} settings: PAM30, word size 2, gap costs 9/1, expect threshold 200000, and no low-complexity filter or composition-based statistics.
+
+\textbf{(a)} Input sequence: \texttt{NIRAVRAJENDRABHATTAD} (20 residues).
+
+Three caveats apply. The string is a person's name written in the protein alphabet, not a sequence from a real protein. \texttt{B} and \texttt{J} are ambiguity codes and not single residues: \texttt{B} means Asp or Asn, and \texttt{J} means Leu or Ile. And 20 residues is very short for a database the size of \texttt{nr}, so the best match is driven by chance and depends heavily on the short-query scoring parameters.
+
+Best hit: \texttt{HYI81005.1}, AAA family ATPase [\emph{Thermoleophilaceae} bacterium], 36.3 bits, 9/13 identities over the stretch \texttt{IRAVRAJENDRAB}, with
+\[
+\textbf{E-value} = 5.5 .
+\]
+This is far above the $10^{-5}$ threshold, so the hit is not significant. $E=5.5$ means that in a database this size about 5 or 6 alignments this good would show up by chance anyway, so finding one tells us nothing.
+
+\textbf{(b)} I appended the first name of the DH607 professor, Saket. The extended sequence was \texttt{NIRAVRAJENDRABHATTADSAKET} (25 residues).
+
+Best hit: \texttt{WMT75016.1}, hypothetical protein NL528\_00815 [\emph{Bradyrhizobium} sp. Ash2021], 37.5 bits, 14/29 identities and eight gaps, with
+\[
+\textbf{E-value} = 3.9 .
+\]
+The E-value fell slightly, from 5.5 to 3.9, so the extended query gave the marginally more significant of the two matches. It is still about $3.9\times 10^{5}$ times the $10^{-5}$ threshold and is not significant.
+
+The trend follows from
+\[
+E = K\,m\,n\,e^{-\lambda S}.
+\]
+$E$ drops exponentially with the score $S$ but grows only linearly with the query length $m$. Adding letters therefore pulls it both ways: the extra length pushes $E$ up, and any extra score from a new chance match pulls it down. Score wins, because it sits in the exponent. Here the raw score went from 78 to 81 (36.3 to 37.5 bits) and the effective search space barely moved, $4.187\times 10^{12}$ against $4.130\times 10^{12}$, so $E$ came down. Both values are far above $10^{-5}$, so both hits are chance.
+\end{solution}
+\clearpage
+
+
+\question \textbf{Kornberg's amplifier.} Our first lecture discussed Arthur Kornberg. Kornberg discovered DNA polymerase I in 1956 for which he would share the Nobel Prize in Physiology or Medicine in 1959. Kornberg's polymerase had an important property: 5' $\rightarrow$ 3' exonuclease activity which caused the sequences to be nibbled at the 5' end. 
+
+\begin{parts}
+    \part[6] Can we use Kornberg's polymerase to perform PCR? Comment on why or why not.
+    \part[4] If we start from one copy of polymerase in a standard PCR reaction, how many copies of DNA would we end up with after 10 cycles of PCR? (Assume a standard PCR performs exponential amplification so 10 cycles would result in $2^{10}$ copies)
+\end{parts}
+
+\begin{solution}
+\textbf{(a)} Not for an automated PCR. Native \emph{E. coli} Pol I is not heat stable, and every cycle denatures the template at $94\text{--}95^\circ$C, which kills the enzyme. Fresh polymerase would have to be added by hand after each denaturation step. Early PCR was run exactly this way with the Klenow fragment of Pol I, and the method only became routine once heat-stable \emph{Taq} let one charge of enzyme survive all the cycles.
+
+The $5'\rightarrow 3'$ nuclease named in the question is not the reason. It is structure specific: Pol I cuts a hybridised strand or flap lying ahead of it, which is what makes nick translation work, and it does not chew up every free $5'$ end in the reaction. \emph{Taq} carries the same activity, and TaqMan assays are built around it by placing a probe downstream of a primer. An ordinary two-primer PCR has no such downstream probe. What rules Pol I out is its heat lability.
+
+\textbf{(b)} Taking the doubling assumed in the question, each cycle doubles the DNA, so ten cycles give
+\[
+2^{10} = 1024 \text{ copies}
+\]
+from one starting template. A polymerase is a catalyst that gets reused, not something the reaction copies, so \enquote{one copy of polymerase} does not change this count.
+\end{solution}
+\clearpage
+
+\question \textbf{Reading the third line of a FASTQ file.}\\
+Quality scores are Phred encoded: $Q = -10\log_{10} p$, where $p$ is the probability that the base call is wrong, and the character stored in the file is \texttt{chr}$(Q+33)$. Consider the read
+\begin{center}
+\texttt{@SIM:1:FCX:1:15:6329:1045 1:N:0:2}\\
+\texttt{TCGCACTCAACGCCCTGCATATGACAAGACAGAATC}\\
+\texttt{+}\\
+\texttt{<>;\#\#=><9=AAAAAAAAAA9\#:<\#<;<<<????\#=}
+\end{center}
+(The ASCII codes you need: \texttt{\#}=35, \texttt{9}=57, \texttt{;}=59, \texttt{<}=60, \texttt{=}=61, \texttt{>}=62, \texttt{?}=63, \texttt{A}=65.)
+\begin{parts}
+    \part[3] Decode $Q$ and $p$ for the characters \texttt{A}, \texttt{?} and \texttt{\#}. Which base of the read is the least trustworthy?
+    \part[4] The expected number of miscalled bases in a read is $\sum_i p_i$. Compute it for this 36-base read. Compare it against the naive estimate you would get by first averaging the $Q$ values and then converting once to a probability. Which of the two is larger, and why is that always the direction of the error?
+    \part[3] Assuming independence, what is the probability that this read contains no sequencing error at all?
+    \part[2] A 150-base read has $Q=30$ at every position. What is the probability it is error free? 
+    \part[3] Base quality on an Illumina run typically decays towards the 3' end of the read. What is the physical mechanism responsible, and why does its effect \emph{accumulate} with cycle number rather than staying constant?
+\end{parts}
+
+\begin{solution}
+Inverting the encoding, $Q = \texttt{ASCII} - 33$ and $p = 10^{-Q/10}$.
+
+\textbf{(a)}
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+Character & ASCII & $Q$ & $p$ \\
+\midrule
+\texttt{A} & 65 & 32 & $6.3096\times 10^{-4}$ \\
+\texttt{?} & 63 & 30 & $1.0000\times 10^{-3}$ \\
+\texttt{\#} & 35 & 2  & $0.6310$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The \texttt{\#} positions are the least trustworthy. $Q=2$ means a 63.10\% chance that the call is wrong, so those bases are worse than a coin flip. There are five of them, at positions 4, 5, 22, 25 and 35 of the read, reading C, A, T, C and T.
+
+\newpage
+\textbf{(b)} Grouping the 36 characters by value:
+\begin{center}
+\begin{tabular}{ccccrr}
+\toprule
+Char & ASCII & $Q$ & $p$ & Count & Count $\times\, p$ \\
+\midrule
+\texttt{\#} & 35 & 2  & 0.630957 & 5  & 3.154787 \\
+\texttt{9}  & 57 & 24 & 0.003981 & 2  & 0.007962 \\
+\texttt{:}  & 58 & 25 & 0.003162 & 1  & 0.003162 \\
+\texttt{;}  & 59 & 26 & 0.002512 & 2  & 0.005024 \\
+\texttt{<}  & 60 & 27 & 0.001995 & 7  & 0.013967 \\
+\texttt{=}  & 61 & 28 & 0.001585 & 3  & 0.004755 \\
+\texttt{>}  & 62 & 29 & 0.001259 & 2  & 0.002518 \\
+\texttt{?}  & 63 & 30 & 0.001000 & 4  & 0.004000 \\
+\texttt{A}  & 65 & 32 & 0.000631 & 10 & 0.006310 \\
+\midrule
+\multicolumn{4}{r}{Total} & 36 & \textbf{3.2025} \\
+\bottomrule
+\end{tabular}
+\end{center}
+So $\sum_i p_i = 3.2025$ expected miscalled bases, and the five \texttt{\#} positions alone account for 3.1548 of that.
+
+Averaging first instead gives $\bar{Q} = 906/36 = 25.1667$, so $p(\bar{Q}) = 10^{-2.51667} = 3.0432\times 10^{-3}$ and $36\,p(\bar{Q}) = 0.1096$ expected errors. The correct figure is about 29.23 times larger.
+
+The exact sum is always the larger of the two. The map $Q \mapsto 10^{-Q/10}$ is convex, so Jensen's inequality gives
+\[
+\frac{1}{N}\sum_i 10^{-Q_i/10} \;\geq\; 10^{-\bar{Q}/10},
+\]
+with equality only when every $Q_i$ is the same. Averaging the $Q$ values means averaging logarithms, which lets a few very bad bases hide behind many good ones. Here the ten \texttt{A} positions pull $\bar{Q}$ up while contributing 0.0063 errors between them.
+
+\textbf{(c)} With the positions independent,
+\[
+P(\text{no error}) = \prod_{i=1}^{36}(1-p_i) = (1-0.63096)^5 \prod_{\text{rest}} (1-p_i) = 0.006526,
+\]
+about $0.6526\%$. Nearly all of the loss comes from the five \texttt{\#} bases, which contribute a factor of $(0.369043)^5 = 0.006845$. The other 31 positions only bring that down to 0.006526.
+
+\textbf{(d)} A uniform $Q=30$ means $p=10^{-3}$ everywhere, so
+\[
+P(\text{error free}) = (1-0.001)^{150} = 0.999^{150} = 0.8606,
+\]
+about $86.06\%$.
+
+\textbf{(e)} The mechanism is \emph{phasing}. A cluster holds a few thousand copies of the same fragment, and they are meant to extend together, one base per cycle. In each cycle a small fraction fail to add their base and fall a step behind, and a smaller fraction add an extra one and run ahead.
+
+It builds up because a strand that slips out of step stays out of step. Nothing in the chemistry puts the cluster back in register, so every cycle adds a fresh fraction $\varepsilon$ of stragglers, and after $t$ cycles only about $(1-\varepsilon)^t$ of the cluster is still in phase. The camera reads the whole cluster at once, so the signal becomes a blur of neighbouring bases, the four colours get harder to tell apart, and quality falls towards the $3'$ end.
+\end{solution}
+\clearpage
+
+
+\question \textbf{The homopolymer problem is a signal processing problem.}\\
+Roche/454, Ion Torrent and Ultima all read a run of identical bases as \emph{one} cumulative, analog signal whose magnitude scales with the run length, instead of as a series of discrete per-base events. Model the measured signal for a true homopolymer of length $k$ as $S \sim \mathcal{N}(k, \sigma_k^2)$ with $\sigma_k = 0.15\sqrt{k}$, and suppose the basecaller simply rounds $S$ to the nearest integer.
+\begin{parts}
+    \part[4] Compute the probability of miscalling the run length for $k=2$ and for $k=9$. (You may use $P(|Z|>z)$ for a standard normal $Z$.)
+    \part[2] For which $k$ does the miscall probability first exceed $10\%$? A rough calculation with justification is fine.
+    \part[2] Illumina sequencing by synthesis reads \texttt{AAAAAAAAA} without this difficulty. What property of its chemistry removes the problem?
+    \part[2] Roche's SBX chemistry converts the DNA into an Xpandomer roughly $50\times$ longer before reading it through a nanopore. Explain, in terms of your model above, which quantity this is designed to change.
+\end{parts}
+
+\begin{solution}
+\textbf{(a)} Rounding gets the length right when $S$ lands inside $(k-0.5,\,k+0.5)$, so a miscall means $|S-k|>0.5$. Standardising with $Z=(S-k)/\sigma_k$,
+\[
+P(\text{miscall}) = P\!\left(|Z| > \frac{0.5}{\sigma_k}\right), \qquad \sigma_k = 0.15\sqrt{k}.
+\]
+The margin in standard deviations, $0.5/\sigma_k = 10/(3\sqrt{k})$, shrinks as $k$ grows, and that is the whole problem.
+\begin{align*}
+k=2:&\quad \sigma_2 = 0.15\sqrt{2} = 0.2121, \qquad z = 0.5/0.2121 = 2.3570,\\
+     &\quad P(|Z|>2.3570) = 0.018422 \;(1.8422\%).\\[2pt]
+k=9:&\quad \sigma_9 = 0.15\times 3 = 0.4500, \qquad z = 0.5/0.4500 = 1.1111,\\
+     &\quad P(|Z|>1.1111) = 0.266521 \;(26.6521\%).
+\end{align*}
+A run of nine is called wrong about one time in four.
+
+\textbf{(b)} A two-sided tail of 0.10 corresponds to $z = 1.6449$, so the miscall probability passes 10\% once
+\[
+\frac{0.5}{0.15\sqrt{k}} < 1.6449 \quad\Longrightarrow\quad \sqrt{k} > \frac{0.5}{0.15\times 1.6449} = 2.0265 \quad\Longrightarrow\quad k > 4.1066 .
+\]
+Since $k$ is an integer, $k=5$ is the first run length above 10\%. Checking the two neighbours, $k=4$ gives $z=1.6667$ and $P=0.095581$, and $k=5$ gives $z=1.4907$ and $P=0.136037$.
+
+\textbf{(c)} Illumina uses reversible terminators: each incoming nucleotide carries a $3'$ block, so only one base can be added per cycle and it is imaged before the block comes off. A run of nine A's is therefore nine separate one-base measurements, not one cumulative signal. There is no analog magnitude to round, so the $\sigma_k = 0.15\sqrt{k}$ growth never arises.
+
+\textbf{(d)} It targets the effective $\sigma_k$ of the cumulative run-length measurement. Stretching the molecule $50\times$ separates consecutive reporters enough that the nanopore can resolve them as individual events instead of summing them into one analog signal. In the model, the readout is thereby changed from one $k$-base measurement with $\sigma_k=0.15\sqrt{k}$ to $k$ separate measurements on the $k=1$ scale, each with $\sigma_1=0.15$. The decision margin for each reporter is then $0.5/0.15=3.3333$ standard deviations, and it no longer shrinks as the homopolymer grows.
+\end{solution}
+\clearpage
+
+
+\question \textbf{Buying accuracy with passes (PacBio HiFi).}\\
+PacBio circularises the template so that the polymerase reads the same molecule many times; the final base call is a consensus over these passes. Take the raw per-pass probability of calling a base correctly to be $0.88$, and assume the errors made on different passes are independent. The consensus rule is a simple majority vote over $n$ passes ($n$ odd).
+\begin{parts}
+    \part[4] Compute the consensus accuracy for $n=3$ and $n=5$, and express each as a Phred score.
+    \part[3] Using R or Python, find the smallest odd $n$ for which the consensus error rate drops below $10^{-3}$ (i.e. Q30). Report the value and your one-line code.
+    \part[3] The independence assumption is the weak point of this calculation. Give one concrete reason it can fail on real data, and state whether the failure makes your answer in (b) optimistic or pessimistic.
+\end{parts}
+
+\begin{solution}
+Let $X$ be the number of passes that call the base correctly, so $X \sim \text{Binomial}(n, 0.88)$. A majority vote over an odd $n$ is right when $X \geq (n+1)/2$.
+
+\textbf{(a)} For $n=3$ the vote needs at least 2 correct passes:
+\[
+P(X\geq 2) = \binom{3}{2}(0.88)^2(0.12) + \binom{3}{3}(0.88)^3 = 0.278784 + 0.681472 = 0.960256 .
+\]
+The error rate is $1 - 0.960256 = 0.039744$, so $Q = -10\log_{10}(0.039744) = 14.0073$.
+
+For $n=5$ the vote needs at least 3:
+\begin{align*}
+P(X\geq 3) &= \binom{5}{3}(0.88)^3(0.12)^2 + \binom{5}{4}(0.88)^4(0.12) + \binom{5}{5}(0.88)^5 \\
+&= 0.098132 + 0.359817 + 0.527732 = 0.985681 .
+\end{align*}
+The error rate is 0.014319, so $Q = 18.4409$. Two extra passes bought about 4.4336 Phred points.
+
+\textbf{(b)} The smallest odd $n$ is $\mathbf{n = 11}$, with an error rate of $8.0399\times 10^{-4}$ (Q30.9475). The value below it, $n=9$, still sits at $2.0615\times 10^{-3}$ (Q26.8582).
+\begin{lstlisting}[style=Pycode]
+from math import comb
+print(min(n for n in range(1, 100, 2) if sum(comb(n, k) * 0.88**k * 0.12**(n-k) for k in range(n//2 + 1)) < 1e-3))
+\end{lstlisting}
+\begin{lstlisting}[style=Rout]
+11
+\end{lstlisting}
+The inner sum runs over $k = 0,\dots,\lfloor n/2\rfloor$, which is exactly the event that the majority is wrong.
+
+\textbf{(c)} Some positions are hard to read, such as a long run of the same letter like \texttt{AAAAAAAA}, where the polymerase loses count. PacBio goes round the \emph{same} circular molecule on every pass, so it meets that spot each time and makes the same mistake. The passes are then one vote repeated $n$ times instead of $n$ independent votes, and a majority cannot fix an error they all share.
+
+So (b) is \textbf{optimistic}. The binomial formula assumes the errors cancel as $n$ grows, and at these positions they do not, so eleven passes do not guarantee Q30 at every site.
+\end{solution}
+\clearpage
+
+
+\end{questions}
+
+\end{document}

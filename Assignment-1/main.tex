@@ -1,0 +1,765 @@
+\documentclass[11pt, answers, addpoints, fullpage]{exam}
+\usepackage[utf8]{inputenc}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{tfrupee}
+\usepackage{lmodern}
+\usepackage{tgpagella}
+\usepackage[T1]{fontenc}
+\usepackage[tmargin=1in, bmargin=1in, lmargin=0.75in, rmargin=0.75in]{geometry}
+\setlength{\emergencystretch}{3em}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{dsfont}
+\newcommand{\indic}{\mathds{1}}
+\usepackage{graphicx}
+\usepackage{xcolor}					% Necessary for \shaded solutions
+\usepackage{polynom}
+\usepackage{verbatim}
+\usepackage{booktabs}
+\usepackage{listings}
+\lstset{
+    backgroundcolor=\color{gray!10},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    breaklines=true,
+    basicstyle=\small\ttfamily,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!50!black},
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    frame=none,
+    xleftmargin=16pt,
+}
+\lstdefinestyle{Rcode}{language=R}
+\lstdefinestyle{Rout}{language=, numbers=none, basicstyle=\footnotesize\ttfamily}
+\lstdefinestyle{Pycode}{language=Python}
+
+\usepackage{nicematrix}
+\usepackage{csquotes}\MakeOuterQuote{"}
+\qformat{\textbf{Problem \thequestion}\quad (\thepoints)\hfill}
+\newcommand{\ind}{\perp\!\!\!\!\perp} 
+\newtheorem{theorem}{Theorem}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=blue,
+    pdftitle={DH607 Assignment 01},
+    pdfpagemode=FullScreen,
+    }
+%\usepackage{fancyhdr}
+%\pagestyle{fancy} 
+\pagestyle{headandfoot}
+\pagestyle{headandfoot}
+\firstpageheader{}{}{}
+\runningheader{DH607 Autumn 2026: Assignment 01}{}{Page \thepage\ of \numpages}
+\runningheadrule
+\runningfooter{}{}{}
+\qformat{\textbf{Question \thequestion}\hfill \fbox{\emph{\totalpoints\ points}}}
+\bracketedpoints
+
+
+\begin{document}
+
+\begin{center}
+
+     \textbf{DH607 Autumn 2026: Introduction to Computational Multi-omics | IIT Bombay\vskip 0.15in Assignment 01} \\
+     Based on \href{https://docs.google.com/presentation/d/1cSA7dBOy5RHD5HV_tLAGKO3cgNIiGz0CD_S03oIz01g/edit?usp=sharing}{Lecture 01},
+     \href{https://docs.google.com/presentation/d/1i8dyMD_I8yumgVXwBams64XFCMvIBZmdf_LwGCncSBY/edit?usp=sharing}{Lecture 02A},
+     \href{https://saket-choudhary.me/DH607/files/Lecture_02B_02C_DH607_Autumn_2026.pdf}{Lecture 02B/02C}, and
+     \href{https://saket-choudhary.me/DH607/files/Lecture_03_DH607_Autumn_2026_share.pdf}{Lecture 03}
+\end{center}
+
+\textbf{Instructions:}
+\begin{itemize}
+    \item Submit your solutions via \href{https://www.gradescope.com/courses/1004677/assignments/8399994}{GradeScope} by \textbf{11:59PM (IST) Sunday, $23^{rd}$ August 2026.}
+    \item A LaTeX template is available \href{https://www.overleaf.com/read/wpdhxmtyxryb#2f5e7c}{here}. You can also use Google Docs or MS Word for writing your responses (handwritten/typed), but there is no template for it.
+    \item In-person submissions will not be entertained. 
+    \item Please upload a single PDF file on GradeScope. 
+    \item Your programming question should also be uploaded as part of your PDF. You can use Jupyter/Colab to create an HTML output and convert that to PDF (using the print option) or use \href{https://quarto.org/}{Quarto} (works with both Jupyter and RStudio).
+    \item If you are writing the solutions by hand, please use a pen. Pencil submissions are difficult to read when scanned. 
+
+    \item For scanning handwritten solutions (only for programming questions), you can use Adobe Scan or Kaagaz Scanner, which can directly output PDFs. 
+    \item For merging PDF files, you can use this \href{https://smallpdf.com/merge-pdf}{online service} or \href{https://www.pdflabs.com/tools/pdftk-the-pdf-toolkit/}{PDFtk} or \href{https://www.stirlingpdf.com/}{Stirling PDF}. You can include them in LaTeX using the \href{https://www.overleaf.com/learn/latex/Inserting_Images}{figure} tag.
+    \item Late submissions are allowed with a 10\% per-day penalty for a maximum of 3 days.
+    \item Please mention the name(s) of people, including your LLM friends, with whom you collaborated and what exactly you discussed. 
+    \item You can raise questions related to the assignment on \href{https://piazza.com/class/mdk7zsf7p0s6my}{Piazza} - please tag these as `assignment\_1`.
+    \item You can also use Word/Google Docs for writing out your answers or pasting your handwritten answers, but the final submission must be ONE and only ONE PDF.
+\end{itemize}
+\begin{center}
+\vspace*{1cm}
+\noindent
+Name: {Nirav Rajendra Bhattad}\\
+\vspace*{1cm}
+Roll number: {23B3307}\\
+\vspace*{1cm}
+Collaborator 1: {Claude (Questions 4, 10, 11, 14)}\\
+\vspace*{1cm}
+Collaborator 2: {Saket (Question 4)}\\
+
+\end{center}
+
+\clearpage
+  
+\begin{questions}
+\question[5] \textbf{Herpes 15.}  In the herpesvirus genome, nucleotides C, G, A, and T occur with frequencies 35/100, 35/100, 15/100, and 15/100, respectively. Assuming the independence model for the genome, what is the probability that a randomly selected 15 nucleotides long DNA fragment contains eight C's or G's and seven A's or T's?
+
+\begin{solution}
+Only the strong/weak (C or G vs A or T) distinction matters here, so convert the four-letter alphabet into two classes based on this distinction. At any single position,
+\[
+    P(\text{C or G}) = \tfrac{35}{100}+\tfrac{35}{100} = \tfrac{7}{10},
+    \qquad
+    P(\text{A or T}) = \tfrac{15}{100}+\tfrac{15}{100} = \tfrac{3}{10}.
+\]
+Under the independence model the 15 positions are i.i.d., so the number $S$ of C or G positions in the fragment is
+\[
+    S \sim \text{Binomial}(15,\, 0.7)
+\]
+A fragment with eight C or G's has exactly $15-8=7$ A/T's automatically, so the two conditions in the question describe the single event $\{S=8\}$:
+\[
+    P(S=8) = \binom{15}{8}(0.7)^{8}(0.3)^{7}
+           = 6435 \times 0.05764801 \times 0.0002187
+           = 0.0811 
+\]
+How the eight strong bases split between C and G does not matter, because merging C and G into one class of probability $0.7$ has already summed over all such splits.
+\end{solution}
+
+\clearpage
+
+\question[10] \textbf{Mismatched PCR.} We did not talk about polymerase chain reaction (PCR) in detail in class. However, the idea of PCR is very simple. You have a DNA sequence that you want to "amplify", i.e., make more copies of. To set this reaction up, we need a stable DNA polymerase and a DNA primer. The DNA primer used in PCR is a single-strand DNA fragment designed to bind (to hybridize) to one of the strands of a target DNA molecule. It was observed that primers can hybridize not only to their perfect complements, but also to DNA fragments of the same length having one or two mismatching nucleotides. If the genomic DNA is `sufficiently long', how many different DNA sequences may bind to an eight-nucleotide-long (8nt) primer? The notion of `sufficient length' implies that all possible oligonucleotides of length 8 are present in the target genomic DNA.
+
+\begin{solution}
+Let $w$ denote the perfect complement of the primer: one specific 8-nucleotide word. A genomic 8-mer hybridises to the primer exactly when it differs from $w$ in at most two positions, that is, when its Hamming distance from $w$ is $0$, $1$ or $2$. Counting such words is a matter of choosing which positions carry the mismatch and then which of the three other bases goes in each:
+\begin{align*}
+    d = 0: &\quad 1 \text{ sequence (the perfect complement)},\\
+    d = 1: &\quad \binom{8}{1}\times 3^{1} = 8 \times 3 = 24,\\
+    d = 2: &\quad \binom{8}{2}\times 3^{2} = 28 \times 9 = 252
+\end{align*}
+The three sets are disjoint, so the number of distinct sequences that can bind is
+\[
+    1 + 24 + 252 = {277}
+\]
+Because the genome is long enough to contain every 8-mer, all 277 of these words actually occur in it, so tolerating up to two mismatches multiplies the number of priming sites by 277 relative to perfect matching.
+\end{solution}
+
+\clearpage
+
+
+\question[10] \textbf{Back to the dice}. Consider an extension of the dice problem we discussed in class. To review, we were considering an occasionally dishonest casino that uses two kinds of dice. Of the dice 99\% are fair but 1\% are loaded so that a six comes up 50\% of the time. We pick up a die from a table at random. How many sixes in a row would you need to see before it is more likely that we had picked a loaded die?
+\begin{solution}
+Let $L$ be the event that the die we picked is loaded and $D_n$ the event that the first $n$ rolls are all sixes. The prior odds are
+\[
+    \frac{P(L)}{P(L^{c})} = \frac{0.01}{0.99} = \frac{1}{99}.
+\]
+Given the identity of the die, the rolls are independent, so
+\[
+    \frac{P(D_n \mid L)}{P(D_n \mid L^{c})} = \frac{(1/2)^{n}}{(1/6)^{n}} = 3^{n}.
+\]
+Each six is therefore worth a likelihood ratio of 3 in favour of the loaded die. Multiplying prior odds by the likelihood ratio gives the posterior odds
+\[
+    \frac{P(L \mid D_n)}{P(L^{c} \mid D_n)} = \frac{1}{99}\cdot 3^{n} = \frac{3^{n}}{99}.
+\]
+The loaded die becomes the more probable explanation once this exceeds 1, i.e. once
+\[
+    3^{n} > 99 \iff n > \frac{\ln 99}{\ln 3} = 4.18,
+\]
+so we need $n = 5$ sixes in a row. Converting the odds back to probabilities:
+\[
+    P(L \mid D_4) = \frac{81}{81+99} = 0.450,
+    \qquad
+    P(L \mid D_5) = \frac{243}{243+99} = 0.711 .
+\]
+Four sixes still leave the fair die ahead; the fifth tips the balance.
+\end{solution}
+
+\clearpage
+
+
+\question[15] \textbf{ZooNomia.} A new zoonotic disease ZooNomia has been detected in India. This variant is known to infect one in a million people, i.e., your chance of being infected is 0.0001\%. A new and slightly expensive kit specifically designed for detecting ZooNomia has been launched in the market.
+ZooNomia Inc. has advertised this test to be extremely good: it is 100\% sensitive, i.e., if you have the disease, it will get it right with 100\% accuracy. It is 99.99\% specific, which means that if you do not have the disease, it will say that you do only 0.01\% of the time. Based on all these facts, would you want to take the test and why? (Hint: How does the probability of you carrying the disease change with the test?)
+\begin{solution}
+Write $D$ for carrying ZooNomia and $+$ for a positive test. The three numbers we are given are
+\[
+    P(D) = 10^{-6},
+    \qquad
+    P(+ \mid D) = 1 \ \ (\text{sensitivity}),
+    \qquad
+    P(+ \mid D^{c}) = 10^{-4} \ \ (1 - \text{specificity}).
+\]
+By the law of total probability,
+\[ 
+    P(+) = 10^{-6}\times 1 + (1-10^{-6})\times 10^{-4} = 1.01\times 10^{-4},
+\]
+and Bayes' theorem gives the probability that a positive result is real,
+\[
+    P(D \mid +) = \frac{P(+\mid D)P(D)}{P(+)} = \frac{10^{-6}}{1.01\times 10^{-4}} = 0.0099 \approx \frac{1}{101} \approx 1\% .
+\]
+Because the sensitivity is exactly 100\%, a negative result is conclusive:
+\[
+    P(D \mid -) = \frac{P(-\mid D)P(D)}{P(-)} = \frac{0 \times 10^{-6}}{P(-)} = 0 .
+\]
+Counting people makes this concrete. Test a million: one person genuinely has the disease and is detected, while $999\,999 \times 10^{-4} \approx 100$ healthy people are also flagged. Only $1$ positive in $101$ is a true case.
+
+\medskip
+\noindent\textit{Would I take it?} The test does carry real information: its likelihood ratio for a positive is $P(+\mid D)/P(+\mid D^{c}) = 10^{4}$, so a positive multiplies my odds of infection ten-thousand-fold. The prior is what defeats it: ten thousand times one in a million is still only one in a hundred. A lone positive is therefore not a diagnosis and must not by itself trigger treatment, while a negative settles the question completely.
+
+Based on a discussion with Saket, we take the answer to be no, at least as a routine screen. Declining a test advertised as this accurate is slightly counterintuitive, but each true case comes with about a hundred healthy people told they are positive, and the panic caused by those hundred outweighs what the single true detection buys. For a rare disease the false positives are drawn from a far larger pool than the true positives, so what limits a screening test is specificity measured against prevalence: here the false-positive rate would have to fall below $10^{-6}$ to make a single positive even a 50:50 call.
+\end{solution}
+
+\clearpage
+\question[10] \textbf{Cutting the palindrome.} A restriction enzyme is cutting DNA at a `palindromic' site 6 bp long, say $ATGGTA$. Determine the probability that a \textbf{circular} chromosome, a single-stranded DNA molecule of length L = 84000 nt, will be cut by the restriction enzyme into exactly twenty fragments. It is assumed that the DNA sequence is described by the independence model with equal probabilities of nucleotides T, C, A, and G. You can also assume that the restriction sites appear independently across the genome (i.e., there is no mutual dependence of occurrences at any two positions $i$ and $j$). (HINT: You can use `dpois(x, lambda)` in R to calculate $P(X=x)$ if $X$ is a Poisson random variable.)
+
+\begin{solution}
+Under the independence model with all four bases equally likely, a given position starts the recognition hexamer with probability
+\[
+    p = \left(\tfrac{1}{4}\right)^{6} = \frac{1}{4096} .
+\]
+The molecule is circular, so it has no ends and every one of the $L = 84\,000$ positions is a legitimate starting point for a site (on a linear molecule there would be only $L-5$). The molecule is also single stranded, so each occurrence of the given hexamer is counted once and produces one cut.
+
+Let $N$ be the number of restriction sites. Exactly as assumed in the question, the site indicators at different positions are treated as independent, so $N \sim \text{Binomial}(84\,000,\, 1/4096)$, and since $p$ is tiny and $L$ large this is well approximated by a Poisson variable with
+\[
+    \lambda = Lp = \frac{84\,000}{4096} = 20.5078 .
+\]
+Cutting a \emph{circle} at $n$ points produces exactly $n$ arcs, whereas cutting a line would give $n+1$, so ``exactly twenty fragments'' means exactly twenty sites:
+\[
+    P(20 \text{ fragments}) = P(N = 20) = e^{-\lambda}\frac{\lambda^{20}}{20!}
+    = e^{-20.5078}\,\frac{20.5078^{20}}{20!} = 0.0883 .
+\]
+In Python, \texttt{poisson.pmf(20, 84000/4096)} $= 0.08827$ and the exact binomial \texttt{binom.pmf(20, 84000, 1/4096)} $= 0.08828$, so the two agree to five decimal places here.
+\end{solution}
+
+\clearpage
+
+
+\question[15] \textbf{Random DNA codes for protein?} An oligonucleotide sequence $TTTTAAAA$ is known to occur in the protein-coding regions of a bacterial genome with a frequency of 0.008. This exact sequence $TTTTAAAA$ also appears in the non-coding regions (which do not code for proteins) with frequency 0.003. You come across a 400-nt-long DNA fragment where $TTTTAAAA$ occurs 4 times. A random 400 nt sequence can originate from protein-coding regions with a probability of 0.8. How likely is it that this 400 nt sequence is from a protein-coding region given that it is now known to have 4 occurrences of $TTTTAAAA$?
+
+\begin{solution}
+Let $C$ be the event that the fragment comes from a coding region and $X$ the number of occurrences of $TTTTAAAA$ in it. An 8-mer can start at any of
+\[
+    400 - 8 + 1 = 393
+\]
+positions of the fragment, and the given frequencies are per-position probabilities of the word starting there. The word $TTTTAAAA$ has no proper prefix equal to a proper suffix, so it cannot overlap itself and its occurrences do not clump; a Poisson model for the count is appropriate, with mean equal to (number of positions) $\times$ (per-position frequency):
+\[
+    \lambda_{C} = 393 \times 0.008 = 3.144,
+    \qquad
+    \lambda_{N} = 393 \times 0.003 = 1.179 .
+\]
+The two likelihoods of the observed count are
+\[
+    P(X = 4 \mid C) = e^{-3.144}\frac{3.144^{4}}{4!} = 0.1755,
+    \qquad
+    P(X = 4 \mid C^{c}) = e^{-1.179}\frac{1.179^{4}}{4!} = 0.02476 .
+\]
+With the prior $P(C) = 0.8$, Bayes' theorem gives
+\[
+    P(C \mid X=4) = \frac{0.8 \times 0.1755}{0.8 \times 0.1755 + 0.2 \times 0.02476}
+    = \frac{0.1404}{0.1454} = 0.966 .
+\]
+In odds form: the prior odds are $4:1$, the likelihood ratio is $0.1755/0.02476 = 7.09$, so the posterior odds are $4 \times 7.09 = 28.35$ to 1, i.e. a probability of $28.35/29.35 = 0.966$.
+
+The result is not sensitive to the modelling choices: counting all 400 positions instead of 393 gives $0.965$, and exact Binomial$(393, p)$ likelihoods in place of Poisson give $0.966$.
+\end{solution}
+
+\clearpage
+
+
+
+\question[10] \textbf{P for Poisson.} Derive the mean of the Poisson distribution. A Poisson distribution is given by $P(N=k) = e^{-\lambda}\frac{\lambda^k}{k!}$ for $k = 0,1,2, \dots, \infty$. 
+(Hint: $e^{x} =\sum_{i=0}^\infty \frac{x^i}{i!}$ and you can write $\mathbb{E}[X] = \sum_{k=0}^\infty e^{-\lambda}\frac{k\lambda^k}{k!} = \lambda \dots$).
+
+
+\begin{solution}
+Start from the definition and drop the $k=0$ term, which contributes nothing:
+\[
+    \mathbb{E}[N] = \sum_{k=0}^{\infty} k\, e^{-\lambda}\frac{\lambda^{k}}{k!}
+                  = e^{-\lambda}\sum_{k=1}^{\infty} \frac{k\,\lambda^{k}}{k!} .
+\]
+For $k \geq 1$ we have $k/k! = 1/(k-1)!$, so pulling out one factor of $\lambda$,
+\[
+    \mathbb{E}[N] = e^{-\lambda}\sum_{k=1}^{\infty} \frac{\lambda^{k}}{(k-1)!}
+                  = \lambda\, e^{-\lambda} \sum_{k=1}^{\infty} \frac{\lambda^{k-1}}{(k-1)!} .
+\]
+Substituting $j = k-1$ turns the sum into the exponential series,
+\[
+    \mathbb{E}[N] = \lambda\, e^{-\lambda} \sum_{j=0}^{\infty} \frac{\lambda^{j}}{j!}
+                  = \lambda\, e^{-\lambda} e^{\lambda} = \lambda .
+\]
+All the terms are non-negative and the series converges (to $\lambda e^{\lambda}$ before the prefactor), so the reindexing is legitimate and $\mathbb{E}[N]$ is finite.
+\end{solution}
+
+\clearpage
+
+
+\question[10] Derive the variance of Poisson distribution.
+
+\begin{solution}
+Computing $\mathbb{E}[N^{2}]$ directly is awkward; the factorial moment $\mathbb{E}[N(N-1)]$ collapses in the same way as the mean did. The $k=0$ and $k=1$ terms vanish, and for $k \geq 2$ we have $k(k-1)/k! = 1/(k-2)!$:
+\[
+    \mathbb{E}[N(N-1)] = \sum_{k=0}^{\infty} k(k-1)\, e^{-\lambda}\frac{\lambda^{k}}{k!}
+    = e^{-\lambda}\sum_{k=2}^{\infty}\frac{\lambda^{k}}{(k-2)!}
+    = \lambda^{2} e^{-\lambda}\sum_{j=0}^{\infty}\frac{\lambda^{j}}{j!}
+    = \lambda^{2},
+\]
+where $j = k-2$. Since $\mathbb{E}[N] = \lambda$ from the previous question,
+\[
+    \mathbb{E}[N^{2}] = \mathbb{E}[N(N-1)] + \mathbb{E}[N] = \lambda^{2} + \lambda,
+\]
+and therefore
+\[
+    \mathrm{Var}(N) = \mathbb{E}[N^{2}] - \left(\mathbb{E}[N]\right)^{2}
+    = \lambda^{2} + \lambda - \lambda^{2} = \lambda .
+\]
+\end{solution}
+
+\clearpage
+
+
+
+\question[10] \textbf{Rolling the dice again.} On average, how long should you roll the die before you get a six? Imagine the probability of seeing a six is $p$. (Hint: You could do a lengthier calculation, or you could condition on the outcome of the first roll: either you get a six immediately, or you are back where you started having used up one roll.)
+
+
+\begin{solution}
+Let $T$ be the number of rolls up to and including the first six, with $P(\text{six}) = p$ on each roll and the rolls independent. Since $P(T > n) = (1-p)^{n}$ decays geometrically, $\mathbb{E}[T]$ is finite, which is what allows us to solve for it below.
+
+\medskip
+\noindent\textit{Conditioning on the first roll.} With probability $p$ it is a six and $T = 1$; otherwise one roll is used up and what remains is a fresh copy of the experiment, so $T = 1 + T'$ with $T'$ distributed as $T$. Hence
+\[
+    \mathbb{E}[T] = p\cdot 1 + (1-p)\bigl(1 + \mathbb{E}[T]\bigr) = 1 + (1-p)\,\mathbb{E}[T],
+    \qquad\text{so}\qquad p\,\mathbb{E}[T] = 1 .
+\]
+
+\medskip
+\noindent\textit{By direct summation.} Since $P(T=n) = (1-p)^{n-1}p$, putting $x = 1-p$ and using $\sum_{n \geq 1} n x^{n-1} = (1-x)^{-2}$ for $|x| < 1$,
+\[
+    \mathbb{E}[T] = \sum_{n=1}^{\infty} n(1-p)^{n-1}p
+                  = p\sum_{n=1}^{\infty} n\,x^{n-1}
+                  = \frac{p}{(1-x)^{2}} = \frac{p}{p^{2}} .
+\]
+Both routes give $\mathbb{E}[T] = 1/p$. For a fair die $p = 1/6$, so $\mathbb{E}[T] = 6$ rolls.
+\end{solution}
+
+\clearpage
+
+
+\question \textbf{Watson's dismissal.} A synthetic DNA machine emits fragments that are exactly 100 bases long, built one base at a time. The machine only uses G and C, and each base is G or C independently with probability $1/2$. Franklin and Crick play a game on each fragment: Franklin wins if the fragment contains more occurrences of the dinucleotide $GC$ than $GG$, and Crick wins if it contains more $GG$ than $GC$. Watson, judging, dismisses the whole thing: both dinucleotides have probability $1/4$ at every position, so in his view the two players are interchangeable and the game is pointless.
+
+Let $Y_{GC}$ and $Y_{GG}$ be the number of (possibly overlapping) occurrences of $GC$ and $GG$ respectively in one fragment.
+
+\begin{parts}
+    \part[3] Write $Y_{GC}$ and $Y_{GG}$ as sums of indicator random variables, stating clearly what each indicator is and how many there are. Hence compute $\mathbb{E}[Y_{GC}]$ and $\mathbb{E}[Y_{GG}]$. Is Watson right that the two counts have the same expectation?
+
+\begin{solution}
+Write $X_1, \dots, X_{100}$ for the bases of the fragment, i.i.d. with $P(X_i = G) = P(X_i = C) = 1/2$. A dinucleotide occupies positions $(i, i+1)$, so it can start at any of the $99$ positions $i = 1, \dots, 99$; the index runs over every position, so overlapping occurrences are both counted. Define
+\[
+    I_i = \indic\{X_i = G,\ X_{i+1} = C\},
+    \qquad
+    J_i = \indic\{X_i = G,\ X_{i+1} = G\},
+    \qquad i = 1, \dots, 99,
+\]
+so that $I_i = 1$ exactly when an occurrence of $GC$ starts at position $i$, and $J_i$ likewise for $GG$. Then $Y_{GC} = \sum_{i=1}^{99} I_i$ and $Y_{GG} = \sum_{i=1}^{99} J_i$, a sum of $99$ indicators in each case. Every indicator is Bernoulli$(1/4)$, since
+\[
+    \mathbb{E}[I_i] = P(X_i = G)\,P(X_{i+1} = C) = \tfrac12 \cdot \tfrac12 = \tfrac14 = \mathbb{E}[J_i],
+\]
+and expectation is linear regardless of any dependence between the indicators, so
+\[
+    \mathbb{E}[Y_{GC}] = \mathbb{E}[Y_{GG}] = 99 \times \tfrac14 = \tfrac{99}{4} = 24.75 .
+\]
+On this point Watson is right: the two counts have identical expectations.
+\end{solution}
+
+\part[3] Watson now claims that since each of the indicators is Bernoulli$(1/4)$, both counts must be Binomial, so both must have variance $np(1-p)$ with $n=99$. Explain precisely why the indicators are \textbf{not} independent, and give one concrete pair of positions $i, j$ for which the corresponding indicators are dependent for $GG$.
+
+\begin{solution}
+A Binomial count requires the indicators to be independent, and here they are not: \emph{consecutive} indicators are functions of overlapping sets of bases, since $I_i$ and $I_{i+1}$ both involve $X_{i+1}$, and likewise $J_i$ and $J_{i+1}$. The $99$ windows $(i, i+1)$ tile the fragment with overlap, so they are not $99$ separate experiments.
+
+Take $i = 1$, $j = 2$ for $GG$. Both indicators equal $1$ exactly when $X_1X_2X_3 = GGG$, so
+\[
+    P(J_1 = 1, J_2 = 1) = \tfrac18
+    \;\neq\;
+    \tfrac14 \cdot \tfrac14 = \tfrac{1}{16} = P(J_1=1)\,P(J_2=1),
+\]
+so $J_1$ and $J_2$ are dependent. The dependence is positive: $GG$ at position $1$ forces $X_2 = G$, which is half of what a second $GG$ at position $2$ needs.
+\end{solution}
+
+\part[5] Compute $\mathrm{Var}(Y_{GC})$ and $\mathrm{Var}(Y_{GG})$ exactly. (Hint: $\mathrm{Var}\left(\sum_i I_i\right) = \sum_i \mathrm{Var}(I_i) + 2\sum_{i<j}\mathrm{Cov}(I_i, I_j)$. Compute $\mathrm{Cov}(I_i, I_{i+1})$ separately for each word by asking which 3-letter strings make both indicators equal to 1, and argue that all covariances vanish for $|i-j| \geq 2$.)
+
+\begin{solution}
+Every indicator is Bernoulli$(1/4)$, so
+\[
+    \mathrm{Var}(I_i) = \mathrm{Var}(J_i) = \tfrac14\left(1-\tfrac14\right) = \tfrac{3}{16},
+    \qquad \sum_{i=1}^{99}\mathrm{Var}(I_i) = \frac{99 \times 3}{16} = \frac{297}{16}.
+\]
+\textit{Distant pairs.} If $|i-j| \geq 2$ the windows $\{i, i+1\}$ and $\{j, j+1\}$ are disjoint, so the indicators are functions of disjoint sets of independent bases and $\mathrm{Cov}(I_i, I_j) = \mathrm{Cov}(J_i, J_j) = 0$. Only the $98$ adjacent pairs $(i, i+1)$ survive.
+
+\textit{Adjacent pairs.} $I_i = I_{i+1} = 1$ would need $X_{i+1}$ to be both $C$ and $G$, so no $3$-letter string works and $\mathbb{E}[I_iI_{i+1}] = 0$; whereas $J_i = J_{i+1} = 1$ for the single string $GGG$, of probability $1/8$. Hence
+\[
+    \mathrm{Cov}(I_i, I_{i+1}) = 0 - \tfrac{1}{16} = -\tfrac{1}{16},
+    \qquad
+    \mathrm{Cov}(J_i, J_{i+1}) = \tfrac18 - \tfrac{1}{16} = +\tfrac{1}{16}.
+\]
+Assembling with the hint,
+\begin{align*}
+    \mathrm{Var}(Y_{GC}) &= \frac{297}{16} + 2 \times 98 \times \left(-\frac{1}{16}\right)
+    = \frac{297 - 196}{16} = \frac{101}{16} = 6.3125,\\[4pt]
+    \mathrm{Var}(Y_{GG}) &= \frac{297}{16} + 2 \times 98 \times \left(+\frac{1}{16}\right)
+    = \frac{297 + 196}{16} = \frac{493}{16} = 30.8125 .
+\end{align*}
+Watson's Binomial answer, $np(1-p) = 99 \times \tfrac{3}{16} = \tfrac{297}{16} = 18.5625$, is between the two and equal to neither.
+\end{solution}
+
+\part[4] You should find that the two variances differ, and that neither equals the Binomial answer $np(1-p)$. Explain in words, in terms of the structure of the words $GC$ and $GG$, why one variance is inflated and the other deflated relative to the Binomial. Given this, is Watson's dismissal of the game justified? Whom, if anyone, would you rather be?
+
+\begin{solution}
+$GG$ is self-overlapping: the last letter of one occurrence can be the first letter of the next, so a run of $\ell$ consecutive G's contains $\ell - 1$ occurrences at once. Occurrences arrive in clumps, and one long run contributes several counts together, spreading the distribution out, which is why the variance is inflated to $30.81$ against the Binomial $18.56$. $GC$ cannot overlap itself, and an occurrence at $i$ actively \emph{blocks} one at $i+1$: position $i+1$ has been used up as a $C$, while $GC$ starting there needs a $G$. Occurrences repel each other and space themselves more evenly than independent events would, deflating the variance to $6.31 < 18.56$.
+
+Watson's dismissal is therefore not justified. Equal means say only that neither player scores more on average; they say nothing about the fluctuations that decide a single fragment, and here the two variances differ by a factor of five.
+
+\medskip
+\noindent\textit{Whom to be: Franklin.} An exact evaluation of the joint distribution gives
+\[
+    P(Y_{GC} > Y_{GG}) = 0.486,
+    \qquad
+    P(Y_{GG} > Y_{GC}) = 0.458,
+    \qquad
+    P(\text{tie}) = 0.057 .
+\]
+The run structure explains why. If $N_G$ is the number of G's and $R$ the number of maximal runs of G's, each run of length $\ell$ contributes $\ell - 1$ to $Y_{GG}$, and contributes $1$ to $Y_{GC}$ unless the fragment ends mid-run, so
+\[
+    Y_{GG} = N_G - R,
+    \qquad
+    Y_{GC} = R - \indic\{X_{100} = G\}.
+\]
+Franklin scores the number of runs, Crick the total excess of run length over $1$. Run lengths are geometric with mean $2$ but median $1$, so half of all runs are a single G, worth a point to Franklin and nothing to Crick. Crick recovers his average only through rare long runs. That skew is the same feature that inflated his variance: he loses slightly more often than he wins, but wins bigger when he does, since $Y_{GG}$ can reach $99$ whereas $Y_{GC}$ can never exceed $50$.
+\end{solution}
+
+\end{parts}
+\clearpage
+
+
+\question \textbf{When does the bell curve lie?} In class we approximated the Binomial by the Poisson, and separately noted that the Central Limit Theorem lets us approximate counts by a Normal distribution. This question asks when that second approximation is safe.
+
+Let $Y$ be the number of restriction sites for a 6-base cutter, modelled as Poisson$(\lambda)$.
+
+\begin{parts}
+    \part[3] For the circular chromosome of Question 5 ($L = 84000$\,nt, 6-base cutter), you found $\lambda \approx 20.5$. Use a Normal approximation with a continuity correction to estimate $P(Y \leq 20)$, and compare it to the exact Poisson answer. (You may use software; report both numbers to three decimal places.)
+
+\begin{solution}
+Here $\lambda = 84\,000/4096 = 20.5078$, so the matching Normal has mean $\mu = \lambda = 20.5078$ and standard deviation $\sigma = \sqrt{\lambda} = 4.5285$. The continuity correction replaces the discrete event $\{Y \leq 20\}$ by the interval $(-\infty, 20.5]$, because the integers $20$ and $21$ are separated by the half-way point $20.5$:
+\[
+    P(Y \leq 20) \approx \Phi\!\left(\frac{20.5 - 20.5078}{4.5285}\right) = \Phi(-0.00173) = 0.499 .
+\]
+The exact Poisson value is
+\[
+    P(Y \leq 20) = \sum_{k=0}^{20} e^{-\lambda}\frac{\lambda^{k}}{k!} = 0.514
+    \qquad \texttt{poisson.cdf(20, 84000/4096)} = 0.514 .
+\]
+The two agree to about $0.015$ in absolute terms, a relative error of $3\%$.
+\end{solution}
+
+\part[3] Now consider a much shorter fragment, $L = 3400$\,nt, with the same 6-base cutter, so that $\lambda \approx 0.83$. Again compute $P(Y \leq 1)$ exactly and via the Normal approximation with continuity correction.
+
+\begin{solution}
+Now $\lambda = 3400/4096 = 0.8301$, so $\mu = 0.8301$ and $\sigma = \sqrt{0.8301} = 0.9111$. Exactly,
+\[
+    P(Y \leq 1) = e^{-\lambda}(1 + \lambda) = e^{-0.8301}\times 1.8301 = 0.798 ,
+\]
+matching \texttt{poisson.cdf(1, 3400/4096)} $= 0.7979$. The Normal approximation with the continuity correction gives
+\[
+    P(Y \leq 1) \approx \Phi\!\left(\frac{1.5 - 0.8301}{0.9111}\right) = \Phi(0.7353) = 0.769 .
+\]
+The error has grown to $0.029$, and the reason is the change in shape. A Poisson has skewness $1/\sqrt{\lambda}$, which was $0.22$ in part (a) but is $1.10$ here, five times larger: at $\lambda = 20.5$ the distribution is near enough to symmetric for a bell curve to fit, whereas at $\lambda = 0.83$ it is strongly right-skewed, putting $0.436$ of its mass on the single value $Y = 0$ and $0.362$ on $Y = 1$, which a symmetric curve on a continuum cannot imitate.
+\end{solution}
+
+\clearpage
+\part[4] Under the Normal approximation in part (b), compute $P(Y < 0)$. Interpret this number. Using it, explain in two or three sentences why the Normal approximation degrades as $\lambda$ becomes small, and state a rough rule of thumb for when you would trust it. Which of the two approximations we have seen, Poisson or Normal, would you use for a rare word in a short sequence, and why?
+
+\begin{solution}
+Since $Y$ is integer-valued, $\{Y < 0\}$ is $\{Y \leq -1\}$, and the continuity correction of part (b) puts the cut at $-0.5$:
+\[
+    P(Y < 0) \approx \Phi\!\left(\frac{-0.5 - 0.8301}{0.9111}\right) = \Phi(-1.460) = 0.072 .
+\]
+This is an approximation to something that is exactly zero, since a fragment cannot contain a negative number of sites: $7\%$ of the approximating distribution has been spent on impossible outcomes, and taken away from the small non-negative integers where it belongs. (Without the correction the figure is $\Phi(-0.911) = 0.181$.)
+
+A Poisson variable's mean is $\lambda/\sqrt{\lambda} = \sqrt{\lambda}$ standard deviations above the hard boundary at zero, so for small $\lambda$ it lies only a fraction of a standard deviation from a boundary the Normal does not have. The true distribution is also strongly right-skewed (skewness $1/\sqrt{\lambda}$), while the Normal is symmetric by construction. As $\lambda$ grows both effects fade, which is why part (a) worked and part (b) did not. As a rule of thumb, trust the Normal when $\sqrt{\lambda} \geq 3$, i.e.\ $\lambda \gtrsim 10$, so that zero lies at least three standard deviations below the mean.
+
+For a rare word in a short sequence I would use the Poisson: it is supported on $\{0, 1, 2, \dots\}$, so it never puts probability on impossible counts, and it is the correct limit in this regime ($n \to \infty$, $p \to 0$, $np = \lambda$ fixed). The Normal limit needs $\lambda$ large, which a short sequence and a rare word do not give.
+\end{solution}
+
+\end{parts}
+\clearpage
+
+
+\question \textbf{CpG is missing.} Under the independence model, the expected number of occurrences of a dinucleotide is determined entirely by the individual base frequencies. This question asks you to use that as a null hypothesis and see it fail, in a biologically meaningful way.
+
+A 10{,}000\,bp stretch of human genomic DNA has base composition $p_A = p_T = 0.29$ and $p_C = p_G = 0.21$. In this stretch the dinucleotide $CG$ (written $CpG$ to distinguish it from a C-G base pair) is observed \textbf{115} times.
+
+\begin{parts}
+    \part[3] Under the independence model, compute the expected number of $CG$ dinucleotides in this stretch. Be careful about how many positions can start a dinucleotide.
+
+\begin{solution}
+A dinucleotide occupies two adjacent positions, so in a stretch of $L = 10\,000$ bp it can start at positions $1, 2, \dots, L-1$, giving
+\[
+    n = 10\,000 - 1 = 9999
+\]
+starting positions, one fewer than $L$. Let $Z_i = \indic\{$a $CG$ starts at position $i\}$. Under the independence model the two bases are drawn independently, so
+\[
+    \mathbb{E}[Z_i] = p_C\, p_G = 0.21 \times 0.21 = 0.0441 .
+\]
+By linearity of expectation, which needs no independence between overlapping positions,
+\[
+    \mathbb{E}\!\left[\sum_{i=1}^{9999} Z_i\right] = 9999 \times 0.0441 = 440.96 \approx 441 .
+\]
+So the model predicts about 441 occurrences of $CG$ in this stretch.
+\end{solution}
+
+\part[2] Compute the observed-to-expected ratio.
+
+\begin{solution}
+\[
+    \frac{\text{observed}}{\text{expected}} = \frac{115}{440.96} = 0.261 .
+\]
+The stretch contains roughly a quarter of the $CG$ dinucleotides the independence model calls for, a deficit of about a factor of four.
+\end{solution}
+
+\clearpage
+\part[5] Compute the expected number of $GC$ dinucleotides under the same model. Why is it identical to your answer in part (a)? Note that $CG$ and $GC$ contain exactly the same two bases and differ only in their order. Using this, explain what feature of the sequence the independence model is blind to, and hence why the deficit you found in part (b) cannot be explained by base composition alone. Would you regard this as evidence against the independence model?
+
+\begin{solution}
+The same calculation with the letters swapped gives
+\[
+    \mathbb{E}[\#GC] = 9999 \times p_G\, p_C = 9999 \times 0.21 \times 0.21 = 440.96,
+\]
+identical to part (a), because the independence model assigns a word the product of its letters' probabilities and multiplication does not care about order. Any two words built from the same multiset of bases therefore receive the same expected count, so the model sees only base composition and is blind to the order in which bases are arranged, that is, to which neighbours a base tends to have.
+
+The deficit therefore cannot be a composition effect: if low $CG$ counts came from $C$ and $G$ being scarce, $GC$ would have to be equally scarce, since it uses the same letters in the same proportions. Any model built from $p_A, p_C, p_G, p_T$ alone predicts a ratio of $1$ for both words and cannot produce $0.26$ for one of them.
+
+This is decisive evidence against the model. Under it the count is Binomial$(9999,\ 0.0441)$, so
+\[
+    \text{mean} = 441,
+    \quad
+    \text{s.d.} = \sqrt{9999 \times 0.0441 \times 0.9559} = 20.5,
+    \quad
+    z = \frac{115 - 441}{20.5} = -15.9,
+\]
+and a fluctuation of sixteen standard deviations does not occur by chance.
+\end{solution}
+
+\end{parts}
+\clearpage
+
+
+\question \textbf{How far to the next cut?} Consider a long DNA sequence under the independence model with all four bases equally likely, and a restriction enzyme with a $k$-base, non-self-overlapping recognition site. Let $D$ be the number of positions you must move along the sequence, starting from a known site, before encountering the next site.
+
+\emph{You may use the following.} If each position independently starts a recognition site with probability $p$, then the number of positions $D$ up to and including the first such site is a \textbf{geometric} random variable, with probability mass function
+\begin{align*}
+    P(D = d) &= (1-p)^{d-1}\,p, \qquad d = 1, 2, 3, \dots
+\end{align*}
+That is, the first $d-1$ positions must fail to start a site and the $d$-th must succeed. Its mean is $\mathbb{E}[D] = 1/p$.
+
+\begin{parts}
+    \part[3] State the parameter $p$ of this geometric distribution in terms of $k$, and verify that the probability mass function above sums to 1 over $d = 1, 2, \dots$ (Hint: it is a geometric series.) Hence write down $\mathbb{E}[D]$ for a general $k$ and evaluate it for a 4-base and a 6-base cutter.
+
+\begin{solution}
+The recognition site is one particular word of length $k$. With all four bases equally likely and independent, the $k$ bases starting at a given position match it with probability
+\[
+    p = \left(\tfrac14\right)^{k} = 4^{-k} .
+\]
+Summing the mass function, with $m = d-1$,
+\[
+    \sum_{d=1}^{\infty} (1-p)^{d-1}p = p\sum_{m=0}^{\infty}(1-p)^{m}
+    = p \cdot \frac{1}{1-(1-p)} = \frac{p}{p} = 1,
+\]
+the geometric series converging because $0 < 1-p < 1$ for $0 < p \leq 1$. The mean is therefore
+\[
+    \mathbb{E}[D] = \frac{1}{p} = 4^{k},
+\]
+Numerically,
+\[
+    k = 4: \ \mathbb{E}[D] = 4^{4} = 256\ \text{bp},
+    \qquad
+    k = 6: \ \mathbb{E}[D] = 4^{6} = 4096\ \text{bp}.
+\]
+\end{solution}
+
+\clearpage
+\part[3] A colleague wants a restriction fragment of at least 1000\,bp. Using the Poisson model, compute the probability that a given 1000\,bp window contains \emph{no} site for the 6-base cutter. Then compute the same probability exactly under the geometric/independence model, and comment on the agreement.
+
+\begin{solution}
+\textit{Poisson model.} The expected number of sites in a window of 1000 bp is
+\[
+    \lambda = 1000 \times 4^{-6} = \frac{1000}{4096} = 0.24414,
+\]
+so
+\[
+    P(\text{no site}) = P(Y = 0) = e^{-\lambda} = e^{-0.24414} = 0.7834 .
+\]
+
+\textit{Geometric model.} Starting from a known site, the next 1000 positions must all fail to start a site, which happens with probability
+\[
+    P(D > 1000) = (1-p)^{1000} = \left(1 - \tfrac{1}{4096}\right)^{1000} = 0.7834 .
+\]
+
+The two agree to four decimal places ($0.78338$ against $0.78335$). To see why, write $(1-p)^{n} = \exp\{n\ln(1-p)\}$ and expand $\ln(1-p) = -p - p^{2}/2 - \dots$:
+\[
+    (1-p)^{n} = e^{-np}\exp\left\{-\frac{np^{2}}{2} - \dots\right\},
+\]
+so the relative discrepancy is of order $np^{2}/2 = 3 \times 10^{-5}$ here: the Poisson approximation is accurate whenever $p$ is small.
+
+So roughly 78\% of gaps exceed 1000 bp, and your colleague will have no difficulty finding a fragment of at least 1000 bp.
+\end{solution}
+
+\clearpage
+\part[4] Your colleague argues that because the expected gap for a 6-base cutter is 4096\,bp, `essentially all' fragments from a 6-base cutter digest will be somewhere near 4096\,bp long. Using the distribution of $D$, explain why this is badly wrong, and state what the most likely gap length actually is. What does this tell you about using the mean to summarise a heavily skewed distribution?
+
+\begin{solution}
+The mass function $P(D = d) = (1-p)^{d-1}p$ is strictly decreasing in $d$, so there is no peak at $4096$: it is highest at the smallest gap allowed and decays geometrically from there. Taking $p = 4^{-6}$, the median gap is $\ln 2 / \bigl(-\ln(1-p)\bigr) = 2839$ bp, already well short of the mean of $4096$ bp, and
+\vspace{3mm}
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}llr@{}}
+    \toprule
+    Event & Meaning & Probability \\
+    \midrule
+    $D \leq 1000$        & shorter than $1000$ bp    & $0.217$ \\
+    $D \leq 4096$        & shorter than the mean     & $0.632$ \\
+    $3686 < D \leq 4506$ & within $10\%$ of the mean & $0.074$ \\
+    $D > 12288$          & over three times the mean & $0.050$ \\
+    \bottomrule
+\end{tabular}
+\end{center}
+\vspace{3mm}
+Nearly two thirds of fragments are shorter than the mean, only about $7\%$ land within $10\%$ of it, and one in twenty is more than three times longer, so the gap lengths are spread out instead of clustering near $4096$. Memorylessness makes this concrete: having already walked $4000$ bp without meeting a site, the expected further distance is still $4096$ bp, not $96$. \\
+
+The most likely gap is the shortest one the model permits. Under the idealisation that every position independently starts a site, the answer is $d = 1$. For a genuinely non-self-overlapping $k$-mer, two occurrences cannot overlap, so $P(D = d) = 0$ for $d < k$ and the modal gap is $d = k = 6$ bp. Either way it is a handful of bases, not four kilobases. \\
+
+The mean is therefore a poor summary of a heavily right-skewed distribution: it is pulled up by a long tail of rare large values and is far from typical. For an exponential-like distribution it is the $63$rd percentile. A useful description gives the median and a few quantiles, or simply states that $D$ is geometric with parameter $4^{-k}$.
+\end{solution}
+
+\end{parts}
+\clearpage
+
+
+
+
+\question \textbf{Programming Question. More DNA = more genes?} We want to understand the impact of having a longer genome - what do the extra DNA base pairs do? Do they synthesize more proteins or a similar number of proteins across the tree of life? We will use the genome assembly reports put out by NCBI to answer this question qualitatively. This is a programming question, so your answers should include your entire code and output as the response below (concatenated PDF). You can create a copy of \href{https://colab.research.google.com/drive/1l0BG10GvMfDftz-RUF8duUzBpBDj97f7?usp=sharing}{this notebook} (in R). It has a template for you to fill in your code. You are also welcome to use a different language (Python, for example) to solve this. Links to the datasets are:
+
+\begin{itemize}
+    \item eukaryotes: \url{https://ftp.ncbi.nlm.nih.gov/genomes/GENOME_REPORTS/eukaryotes.txt}
+    \item prokaryotes: \url{https://ftp.ncbi.nlm.nih.gov/genomes/GENOME_REPORTS/prokaryotes.txt}
+    \item viruses: \url{https://ftp.ncbi.nlm.nih.gov/genomes/GENOME_REPORTS/viruses.txt}
+\end{itemize}
+
+
+\begin{parts}
+    \part[5] Which column represents the number of genes in the dataset? Plot a histogram of the log10(number of genes) in the dataset. Calculate the summary of the number of genes in the dataset.
+    \part[5] Determine the 99.5\% quantile of the number of genes (see the notebook for definition).
+    \part[5] Filter the dataset to only retain entries with number of genes below the 99.5\% quantile.
+    \part[5] How does the number of genes vary by genome size?
+    \part[5] What are the distinct clusters in the eukaryote data?
+\end{parts}
+
+
+\begin{solution}
+The analysis was run in Python; the script, console output and figures follow the answers. Keeping only assemblies with status Chromosome, Complete Genome or Scaffold, and dropping rows with a missing gene count or genome size, leaves $246\,959$ genomes ($5461$ eukaryotes, $187\,919$ prokaryotes, $53\,579$ viruses) of the $854\,383$ in the combined table.
+
+\begin{enumerate}[label=(\alph*)]
+    \item The gene count is the column \texttt{Genes}: the 13th of the eukaryote report, the 12th of the prokaryote report and the 11th of the virus report. The histogram of $\log_{10}(\texttt{Genes})$ in Figure~\ref{fig:hist} is trimodal, one mode per group: viruses near $10^{1}$, prokaryotes in the dominant peak near $10^{3.5}$, eukaryotes around $10^{4}$. Summary statistics:
+    \begin{center}
+    \begin{tabular}{lrrrrrr}
+        \toprule
+        & Min. & 1st Qu. & Median & Mean & 3rd Qu. & Max. \\
+        \midrule
+        Genes & 1 & 1129 & 2950 & 3348 & 4794 & 4\,736\,081 \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+    The mean exceeds the median, and the maximum of 4.7 million genes (\emph{Lynx pardinus}) is impossible, so the distribution is right-skewed with a few annotation artefacts at the top.
+
+    \item The quantile is obtained with
+    \begin{center}
+    \texttt{ngenes\_995percentile = data\_filtered["Genes"].quantile(0.995)}
+    \end{center}
+    which evaluates to $22\,354.21$ genes.
+
+    \item Filtering on \texttt{data\_filtered["Genes"] < ngenes\_995percentile} retains $245\,724$ entries and discards $1235$, all of them eukaryotes: that count falls from $5461$ to $4226$, while the prokaryote and virus counts are untouched.
+
+    \item Figure~\ref{fig:genesvssize} plots gene number against genome size on log--log axes. Regressing $\log_{10}(\text{genes})$ on $\log_{10}(\text{size})$ gives
+    \begin{center}
+    \begin{tabular}{lrrrr}
+        \toprule
+        & $n$ & correlation $r$ & slope & median genes per Mb \\
+        \midrule
+        Prokaryotes & 187\,919 & $0.971$ & $0.943$ & 977 \\
+        Viruses & 53\,579 & $0.926$ & $1.08$ & 907 \\
+        Eukaryotes & 4226 & $-0.033$ & $-0.027$ & 313 \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+    For prokaryotes and viruses the slope is close to 1, so gene number is nearly proportional to genome size, about one gene per kilobase, with little scatter.
+
+    For eukaryotes the relationship disappears ($r = -0.03$): gene number saturates near $10^{4}$ while genome size ranges over three orders of magnitude, so a genome a hundred times larger encodes no more proteins. This is the C-value paradox, the extra DNA being introns, repeats and regulatory sequence, which add no coding capacity. More DNA therefore means more genes in prokaryotes and viruses, but not in eukaryotes.
+
+    \item Colouring the eukaryotes by \texttt{Group} (Figure~\ref{fig:euk}) shows the two clouds are taxonomic, differing in genome size but not gene number:
+    \begin{center}
+    \begin{tabular}{lrrrr}
+        \toprule
+        Group & $n$ & median size (Mb) & median genes & median genes per Mb \\
+        \midrule
+        Protists & 289 & 30.4 & 8266 & 277 \\
+        Fungi & 2852 & 33.7 & 10\,815 & 349 \\
+        Other & 14 & 45.4 & 11\,872 & 344 \\
+        Plants & 84 & 246 & 10\,540 & 67 \\
+        Animals & 987 & 1011 & 15\,313 & 15.6 \\
+        \bottomrule
+    \end{tabular}
+    \end{center}
+    Fungi and protists form the left cloud at $10$--$50$ Mb, animals and plants the right one at $0.2$--$3$ Gb. Both carry about $10^{4}$ genes, so the thirty-fold size difference is absorbed by gene density, which falls from about 350 genes per Mb in fungi to 15 in animals.
+
+    A third cluster is an annotation artefact: a horizontal band at exactly 13 or 37 genes across all genome sizes (105 animals, 17 fungi, 5 plants, 3 protists). Only the mitochondrion was annotated in these assemblies, carrying 13 protein-coding and 37 total genes, while the size column still reports the nuclear genome.
+\end{enumerate}
+\end{solution}
+
+\clearpage
+\subsection*{Code}
+\lstinputlisting[style=Pycode]{analysis.py}
+
+\clearpage
+\subsection*{Console output}
+\lstinputlisting[style=Rout]{analysis_output.txt}
+
+\clearpage
+\subsection*{Figures}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{fig_hist.png}
+    \caption{Distribution of $\log_{10}$(number of genes) across all $246\,959$ retained genomes, coloured by domain. The three modes correspond to viruses, prokaryotes and eukaryotes.}
+    \label{fig:hist}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{fig_genes_vs_size.png}
+    \caption{Number of genes against genome size (log--log) after removing the top $0.5\%$ of gene counts. Prokaryotes and viruses follow a line of slope $\approx 1$; the eukaryote panel is flat above $\sim 10$ Mb.}
+    \label{fig:genesvssize}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\linewidth]{fig_eukaryotes.png}
+    \caption{Eukaryotes only, coloured by taxonomic group. The two clouds are fungi and protists ($10$--$50$ Mb) and animals and plants ($0.2$--$3$ Gb), both at $\sim 10^{4}$ genes. The scattered points at 13 and 37 genes are assemblies in which only the mitochondrial genome was annotated.}
+    \label{fig:euk}
+\end{figure}
+\end{questions}
+
+
+\end{document}

@@ -1,0 +1,991 @@
+\documentclass[11pt, answers, addpoints]{exam}
+\usepackage[utf8]{inputenc}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{tfrupee}
+\usepackage{lmodern}
+\usepackage{tgpagella}
+\usepackage[T1]{fontenc}
+\usepackage[tmargin=1in, bmargin=1in, lmargin=0.75in, rmargin=0.75in]{geometry}
+\setlength{\emergencystretch}{3em}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{dsfont}
+\newcommand{\indic}{\mathds{1}}
+\usepackage{graphicx}
+\usepackage{xcolor}					% Necessary for \shaded solutions
+\usepackage{polynom}
+\usepackage{verbatim}
+\usepackage{booktabs}
+\usepackage{listings}
+\lstset{
+    backgroundcolor=\color{gray!10},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    breaklines=true,
+    basicstyle=\small\ttfamily,
+    keywordstyle=\color{blue},
+    commentstyle=\color{green!50!black},
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    frame=none,
+    xleftmargin=16pt,
+}
+\lstdefinestyle{Rcode}{language=R}
+\lstdefinestyle{Rout}{language=, numbers=none, basicstyle=\footnotesize\ttfamily}
+\lstdefinestyle{Pycode}{language=Python}
+\usepackage{textcomp}
+\usepackage{upquote}
+
+\usepackage{nicematrix}
+\usepackage{csquotes}\MakeOuterQuote{"}
+\qformat{\textbf{Problem \thequestion}\quad (\thepoints)\hfill}
+\newcommand{\ind}{\perp\!\!\!\!\perp} 
+\newtheorem{theorem}{Theorem}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=blue,
+    pdftitle={DH607 Assignment 03},
+    pdfpagemode=FullScreen,
+    }
+\pagestyle{headandfoot}
+\firstpageheader{}{}{}
+\runningheader{DH607 Autumn 2026: Assignment 03}{}{Page \thepage\ of \numpages}
+\runningheadrule
+\runningfooter{}{}{}
+\qformat{\textbf{Question \thequestion}\hfill \fbox{\emph{\totalpoints\ points}}}
+\bracketedpoints
+
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\tikzset{
+  trienode/.style={circle, draw, inner sep=0.8pt, minimum size=4.2mm, font=\tiny},
+  elabel/.style={font=\scriptsize, inner sep=1.2pt, fill=white}
+}
+\lstset{extendedchars=true, literate={—}{{\textemdash}}1 {’}{{\textquoteright}}1}
+
+\begin{document}
+\begin{center}
+
+     \textbf{DH607 Autumn 2026: Introduction to Computational Multi-omics | IIT Bombay\vskip 0.15in Assignment 03} \\
+     Based on \href{https://docs.google.com/presentation/d/1ggo9EONmh-DVZYd5YD16kgyLQZe96zNaTVyBFYMKNjE/edit?usp=sharing}{Lecture 05B} (DNA mapping algorithms I), \href{https://colab.research.google.com/drive/1CsCHmm_3KErms3zRD4oQInwWJP9wH4VK?usp=sharing}{Lecture 05C} (DNA-seq Hands On), Lecture 06A (DNA mapping algorithms II), and \href{https://docs.google.com/presentation/d/1nwvyIEfW05JUMlvRblO5agCfb_Tc6jRqkns_9UOXb0Y/edit?usp=sharing}{Lecture 06B} (Introduction to RNA sequencing).
+\end{center}
+
+\textbf{Instructions:}
+\begin{itemize}
+    \item Submit your solutions via \href{https://www.gradescope.com/courses/1004677/assignments/}{GradeScope} by \textbf{11:59PM (IST) Saturday, $12^{th}$ September 2026.}
+    \item A LaTeX template is available \href{https://www.overleaf.com/read/xyvkcssbndjw#2f5ecd}{here}. You can also use Google Docs or MS Word for writing your responses (handwritten/typed), but there is no template for it.
+    \item In-person submissions will not be entertained.
+    \item Please upload a single PDF file on GradeScope.
+    \item Your programming question should also be uploaded as part of your PDF. You can use Jupyter/Colab to create an HTML output and convert that to PDF (using the print option) or use \href{https://quarto.org/}{Quarto} (works with both Jupyter and RStudio).
+    \item If you are writing the solutions by hand, please use a pen. Pencil submissions are difficult to read when scanned.
+
+    \item For scanning handwritten solutions (only for programming questions), you can use Adobe Scan or Kaagaz Scanner, which can directly output PDFs.
+    \item For merging PDF files, you can use this \href{https://smallpdf.com/merge-pdf}{online service} or \href{https://www.pdflabs.com/tools/pdftk-the-pdf-toolkit/}{PDFtk} or \href{https://www.stirlingpdf.com/}{Stirling PDF}. You can include them in LaTeX using the \href{https://www.overleaf.com/learn/latex/Inserting_Images}{figure} tag.
+    \item Late submissions are allowed with a 10\% per-day penalty for a maximum of 3 days.
+    \item Please mention the name(s) of people, including your LLM friends, with whom you collaborated and what exactly you discussed.
+    \item You can raise questions related to the assignment on \href{https://piazza.com/class/ms1wc7u8kgw3pb#}{Piazza} - please tag these as `assignment\_3'.
+    \item You can also use Word/Google Docs for writing out your answers or pasting your handwritten answers, but the final submission must be ONE and only ONE PDF.
+\end{itemize}
+\begin{center}
+\vspace*{0.2cm}
+\noindent
+Name: {Nirav Rajendra Bhattad}\\
+\vspace*{0.2cm}
+Roll Number: {23B3307}\\
+\vspace*{0.2cm}
+Collaborator 1: {ClaudeCode for Q1 (Coding Part) and verifying solutions to almost all problems}\\
+\vspace*{0.15cm}
+% \begin{minipage}{0.85\textwidth}
+% % \small Used for the Question 1 notebook code and for drafting and editing the written
+% % solutions to Questions 2--8, and to re-derive the numerical answers independently
+% % (the trie and tree node counts, the expected-error sum in Q3, both suffix arrays,
+% % the BWT and backward search in Q6, and the MAPQ values in Q7). Also used to run the
+% % Q1(l) benchmark on chromosome 11 and to write the extra timing cell reported there.
+% \end{minipage}\\
+% \vspace*{0.1cm}
+Collaborator 2: {ChatGPT (Codex) for drawing diagram and also for verifying and making sure all quesions are correct}\\
+\vspace*{0.15cm}
+\begin{minipage}{0.85\textwidth}
+% \small Used to audit the finished draft. It found the incorrect $O(|Query|)$ claim in
+% Q1(l), an inconsistency between the checkpoint count and the worst-case scan in
+% Q6(e), an overly broad statement about multimapping reads in Q7(b), and a wrong
+% statement in Q8(b) that the two isoforms contain the same exons. Those corrections
+% are incorporated here.
+\end{minipage}\\
+\vspace*{0cm}
+
+\end{center}
+
+\clearpage
+
+\begin{questions}
+\question[70] \textbf{Burrows Wheeler on Why We Die}.
+Implement the burrows wheeler algorithm. There are 70 points in total spread across subparts a-h with 20 BONUS points for parts k-l. The template notebook (Python) \href{https://colab.research.google.com/drive/1F4zIavHrNAzZ7r_8_UF4MS8VZKt273vl?usp=sharing}{here}. You can create a copy of this notebook. It has a template for you to fill in your code. For submission, include a pdf of the knit version of your notebook.
+
+\begin{solution}
+The executed notebook is attached after the written answers. The code and outputs below show the implementation for each requested part. The timings in part (l) were measured on chromosome 11 of hg38, also \href{https://colab.research.google.com/drive/14Wd5aElkt7uJMwTB0MyOVZB_xk4tR5je?usp=sharing}{here}
+
+I use one terminal \texttt{\$}, which does not occur elsewhere in the text. Rotation $i$ of $S$ is $S[i:]+S[:i]$.
+
+\textbf{(a) Cyclic rotations.} For each position $i$, the code moves the prefix before $i$ to the end. It first checks that any supplied terminator is unique and terminal.
+\begin{lstlisting}[style=Pycode]
+def cyclic_rotations(T):
+  # the $ marks the end of the text. it only has to be unique, it is not the
+  # smallest character here: a space is 32 and $ is 36
+  if '$' in T:
+    if not (T.endswith('$') and T.count('$') == 1):
+      raise ValueError("T may contain exactly one $, and it must be terminal")
+  else:
+    T = T + '$'
+
+  # rotation i is the string read starting at position i and wrapping around
+  permutations = [T[i:] + T[:i] for i in range(len(T))]
+
+  return permutations
+
+print(cyclic_rotations('ACGT'))
+\end{lstlisting}
+\begin{lstlisting}[style=Rout]
+['ACGT$', 'CGT$A', 'GT$AC', 'T$ACG', '$ACGT']
+\end{lstlisting}
+
+\textbf{(b) Sorting the rotations.} \texttt{sorted} gives the lexicographic order.
+\begin{lstlisting}[style=Pycode]
+def lexsort_list(T_list):
+  # python compares strings by code point, which is what lexicographic means here
+  lexsort_l = sorted(T_list)
+  return lexsort_l
+
+print(lexsort_list(['ACG$', 'CG$A', 'G$AC', '$ACG']))
+\end{lstlisting}
+\begin{lstlisting}[style=Rout]
+['$ACG', 'ACG$', 'CG$A', 'G$AC']
+\end{lstlisting}
+
+\textbf{(c) The transform.} The BWT is the last character from each sorted rotation.
+\begin{lstlisting}[style=Pycode]
+def bwt(T):
+  # sort the rotations and read off the last character of each row
+  rotations = cyclic_rotations(T)
+  sorted_rotations = lexsort_list(rotations)
+  bwt_string = ''.join(row[-1] for row in sorted_rotations)
+
+  return bwt_string
+
+print(bwt("ACAGTGAT"))
+\end{lstlisting}
+\begin{lstlisting}[style=Rout]
+T$CGATAAG
+\end{lstlisting}
+
+\textbf{(d) BWT of the paragraph.} The driver cell holds the paragraph and calls \texttt{bwt} on it:
+\begin{lstlisting}[style=Pycode]
+whywedie = "Death, in the inevitable sense we are considering in this book, ... that is death."
+
+bwt_whywedie = bwt(whywedie)
+bwt_whywedie
+\end{lstlisting}
+The paragraph has 832 characters, so its BWT has 833 characters. The output is
+\begin{lstlisting}[style=Rout,breaklines=true]
+,n'.m.oes...hedffffIss,leeyftstnlrsgldafneesl,swleegeeogdwds,g,nerttgt,te,todresktetnsdfdsossreemeeeeehs;nxeemsssnnsfs,o,d;oneredeyyeytoelneny.. styhskeyymmsehgehygy $          ' tn preerrrmm     fcutcmuuuu ddc    —mbch  t    hhhheeelwww   raa  ii  a oi  ae   aneeclnneneena  uui   n ddi  aieniaaaohhwwhrwgdthshnhhhhlhhhrblgrshgimllDdddflkdzmdbctthrHhhddswmrvrtvhdlihnishcflr nloooooooo ei  nnnnnnnaaauaaaa nncttttcttttTttttTt tTtt cttostwttTt gpsmhwsbvdtlntatds    m l gdtrgggmemhtt hh     Rn vwdcddsnosnaaaaliuobb  oupppcaeaaaaslAuitllnllnoaeueaas i  eeei  iouuaoaoeiiieiuuaaaaiiioiiiiiiiiiiaiiaeeeoeeueestttttwrb        co mrcii cbmuh    lha mme u ueuueagGGoaua e  epfak’aeiiiitseielaieiaieeyen iiyn -a  leee yy  e  snaaiaalhspinsossciaaa                  in rcan     cnidtdddssomcsicS f qroooleoieoo  g     - Tellatllllldahssaigy
+\end{lstlisting}
+
+\textbf{(e) First column from the last.} The first and last columns contain the same characters. Since the first column is sorted, sorting the BWT reconstructs it.
+\begin{lstlisting}[style=Pycode]
+def last_to_first_string(bwt_string):
+  # every row of the matrix is a rotation, so the first and last columns
+  # hold the same multiset of characters; the first column is the sorted one
+  first_string = ''.join(sorted(bwt_string))
+
+  return first_string
+
+last_to_first_string("T$CGATAAG")
+\end{lstlisting}
+\begin{lstlisting}[style=Rout]
+'$AAACGGTT'
+\end{lstlisting}
+
+\textbf{(f) Last to first.} The $k$-th occurrence of a character in the last column maps to the $k$-th occurrence of that character in the first column. The code records each character block's start in the first column and keeps occurrence counts while scanning the last column.
+\begin{lstlisting}[style=Pycode]
+def last_to_first_index(bwt_string):
+  first_string = last_to_first_string(bwt_string)
+
+  # the block of a character c in the first column starts here
+  block_start = {}
+  for position, character in enumerate(first_string):
+    if character not in block_start:
+      block_start[character] = position
+
+  # the k-th c of the last column is also the k-th c of the first column,
+  # so it sits at block_start[c] + k
+  seen = {}
+  index = []
+  for character in bwt_string:
+    rank = seen.get(character, 0)
+    index.append(block_start[character] + rank)
+    seen[character] = rank + 1
+
+  return index
+
+last_to_first_index("T$CGATAAG")
+\end{lstlisting}
+\begin{lstlisting}[style=Rout]
+[7, 0, 4, 5, 1, 8, 2, 3, 6]
+\end{lstlisting}
+
+\textbf{(g) First to last.} This is the inverse of the mapping in part (f).
+\begin{lstlisting}[style=Pycode]
+def first_to_last_index(bwt_string):
+  # this is simply the other direction of the same pairing, so invert the
+  # permutation: if last position j lands at first position i, then i maps back to j
+  last_to_first = last_to_first_index(bwt_string)
+
+  index = [0] * len(bwt_string)
+  for last_position, first_position in enumerate(last_to_first):
+    index[first_position] = last_position
+
+  return index
+
+first_to_last_index("T$CGATAAG")
+\end{lstlisting}
+\begin{lstlisting}[style=Rout]
+[1, 4, 6, 7, 2, 3, 8, 0, 5]
+\end{lstlisting}
+
+\textbf{(h) Inverting the transform.} Repeated last-to-first steps read the text backwards. I start from the row whose last character is \texttt{\$}, then take one LF step. This avoids assuming that \texttt{\$} sorts first; spaces sort before it in the paragraph.
+\begin{lstlisting}[style=Pycode]
+def invert_bwt(bwt_string):
+  last_to_first = last_to_first_index(bwt_string)
+
+  # the row whose last character is $ is the rotation that starts the text,
+  # and one LF step from it lands on the row that starts with $.
+  # (going straight to row 0 only works when $ sorts first, which fails as soon
+  # as the text contains a space: ' ' is 32 and '$' is 36)
+  row = last_to_first[bwt_string.index('$')]
+
+  characters = []
+  for _ in range(len(bwt_string) - 1):
+    characters.append(bwt_string[row])
+    row = last_to_first[row]
+
+  # the walk reads the text from the back, so flip it
+  original_string = ''.join(reversed(characters))
+
+  return original_string
+
+invert_bwt("T$CGATAAG")
+\end{lstlisting}
+\begin{lstlisting}[style=Rout]
+'ACAGTGAT'
+\end{lstlisting}
+The next cell runs it on the paragraph:
+\begin{lstlisting}[style=Pycode]
+invert_bwt(bwt_whywedie)
+\end{lstlisting}
+\begin{lstlisting}[style=Rout]
+"Death, in the inevitable sense we are considering in this book, is the result of
+aging. ... [full paragraph, character for character] ... leading eventually to the
+system-wide failure that is death."
+\end{lstlisting}
+The returned string equals \texttt{whywedie}. The full output and the required watermark are in the notebook.
+\begin{lstlisting}[style=Rout]
+Last updated: 2026-09-13T18:02:55.547891+05:30
+
+Python implementation: CPython
+Python version       : 3.12.3
+IPython version      : 8.26.0
+
+Compiler    : GCC 13.3.0
+OS          : Linux
+Release     : 7.0.0-31-generic
+Machine     : x86_64
+Processor   : x86_64
+CPU cores   : 20
+Architecture: 64bit
+\end{lstlisting}
+
+\textbf{(k) BONUS: BWMatching.} The search reads the pattern from right to left. At each step, the row interval contains the suffix matched so far. The code finds the next character in that interval of the last column and maps its first and last occurrences through last-to-first. If the character is absent, it returns zero; otherwise the final interval size is the number of matches.
+\begin{lstlisting}[style=Pycode]
+def bw_matching(firstcol_str, lastcol_str, pattern, last_to_first_idx):
+  top_pointer = 0
+  bottom_pointer = len(lastcol_str) - 1
+  while top_pointer <= bottom_pointer:
+      if pattern:
+        # peel off the last character of the pattern and match it backwards
+        symbol = pattern[-1]
+        pattern = pattern[:-1]
+
+        window = lastcol_str[top_pointer:bottom_pointer + 1]
+        if symbol in window:
+          # first and last row in the current block that carry this symbol
+          top_index = top_pointer + window.index(symbol)
+          bottom_index = top_pointer + window.rindex(symbol)
+          top_pointer = last_to_first_idx[top_index]
+          bottom_pointer = last_to_first_idx[bottom_index]
+        else:
+          # the symbol never precedes the current block, so the pattern is absent
+          return 0
+      else:
+        # the block that survived holds one row per occurrence
+        return bottom_pointer - top_pointer + 1
+  return 0
+
+
+def bwa_search(text_string, pattern):
+  bwt_string = bwt(text_string)
+  first_col = last_to_first_string(bwt_string)
+  last_to_first_idx = last_to_first_index(bwt_string)
+  return(bw_matching(firstcol_str = first_col, lastcol_str = bwt_string,
+                     pattern = pattern, last_to_first_idx = last_to_first_idx))
+\end{lstlisting}
+The four test cells and what they print:
+\begin{lstlisting}[style=Pycode]
+bwa_search("TCGACGAT", "CGA")
+\end{lstlisting}
+\begin{lstlisting}[style=Rout]
+2
+\end{lstlisting}
+\begin{lstlisting}[style=Pycode]
+bwa_search(whywedie, "Death")
+\end{lstlisting}
+\begin{lstlisting}[style=Rout]
+1
+\end{lstlisting}
+\begin{lstlisting}[style=Pycode]
+bwa_search(whywedie, "ing")
+\end{lstlisting}
+\begin{lstlisting}[style=Rout]
+9
+\end{lstlisting}
+\begin{lstlisting}[style=Pycode]
+bwa_search(whywedie, "Hemingway")
+\end{lstlisting}
+\begin{lstlisting}[style=Rout]
+1
+\end{lstlisting}
+\texttt{Death} is capitalised only at the opening word, and \texttt{Hemingway} occurs once. The second watermark gives the same environment details.
+
+\textbf{(l) BONUS: what the BWT actually buys you.} I used a chromosome 11 window from hg38. The template timing is not a fair search comparison.
+
+\emph{What the template's own cells measure.} Timing the four cells as written:
+\begin{center}
+\small
+\begin{tabular}{llr}
+\toprule
+Cell & What it does & Time \\
+\midrule
+vanilla search & loop over \texttt{range(len(sequence))}, test \texttt{sequence\_sampled} & 22.4 s \\
+\texttt{bwt(sequence\_sampled)} & one time operation & 83.4 ms \\
+\texttt{sorted(bwt\_string)} & one time operation & 0.36 ms \\
+\texttt{last\_to\_first\_index(...)} & one time operation & 2.75 ms \\
+\texttt{bw\_matching(...)} & the actual query & 92.3 $\mu$s \\
+\bottomrule
+\end{tabular}
+\end{center}
+The apparent $2.4\times10^{5}$ speedup is misleading. The naive loop uses the 135 Mb chromosome length while searching only a 10 kb string, so most iterations are beyond the searched string. That window also contains 9000 \texttt{N}s followed by 1000 bases.
+
+\emph{Fair benchmark.} I used an \texttt{N}-free 40 kb window, scanned only the text being searched, and built the index once before repeated queries.
+\begin{lstlisting}[style=Pycode]
+import time
+
+# sequence[51000:61000] is 9000 Ns followed by 1000 real bases, so take a window
+# from the middle of the chromosome instead and cut nested prefixes out of it.
+region = sequence[5_000_000:5_040_000].upper()
+query = region[500:594]   # 94 bp, the same length as the pattern used above
+
+for n in [1000, 2000, 5000, 10000, 20000, 40000]:
+  text = region[:n]
+
+  # one time operation: build the index
+  t0 = time.perf_counter()
+  bwt_n = bwt(text)
+  first_n = last_to_first_string(bwt_n)
+  l2f_n = last_to_first_index(bwt_n)
+  build = time.perf_counter() - t0
+
+  # naive scan over the same text, averaged over repeats
+  t0 = time.perf_counter()
+  for _ in range(20):
+    hits = [i for i in range(len(text)) if text.startswith(query, i)]
+  naive = (time.perf_counter() - t0) / 20
+
+  # indexed query against the index that already exists
+  t0 = time.perf_counter()
+  for _ in range(200):
+    count = bw_matching(first_n, bwt_n, query, l2f_n)
+  indexed = (time.perf_counter() - t0) / 200
+
+  assert count == len(hits) == 1
+  breakeven = build / (naive - indexed)   # queries before the build is repaid
+\end{lstlisting}
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$n$ & Build (s) & Naive (s) & Query (s) & Speedup & Break-even queries \\
+\midrule
+1\,000  & 0.0017 & 0.000153 & 0.000053 & 3$\times$   & 17 \\
+2\,000  & 0.0029 & 0.000302 & 0.000047 & 6$\times$   & 11 \\
+5\,000  & 0.0096 & 0.000723 & 0.000049 & 15$\times$  & 14 \\
+10\,000 & 0.0255 & 0.001399 & 0.000046 & 30$\times$  & 19 \\
+20\,000 & 0.2368 & 0.003863 & 0.000068 & 57$\times$  & 62 \\
+40\,000 & 1.1133 & 0.007094 & 0.000070 & 102$\times$ & 158 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The query time stays near 46--70 $\mu$s as $n$ grows from 1 kb to 40 kb, while the scan grows from 0.15 ms to 7.1 ms. The measured speedup grows from $3\times$ to $102\times$. Building this particular index is expensive: it grows from 1.7 ms to 1.11 s, and the break-even point rises from 17 to 158 queries. This is because the teaching implementation explicitly builds all $n$ rotations, requiring $\Theta(n^2)$ characters.
+
+\texttt{bw\_matching} is not a full FM-index: it scans slices of the BWT, so its worst-case cost is $O(|Query|\cdot |Genome|)$. A practical FM-index uses rank/Occ support and counts in $O(|Query|)$ with constant-time rank queries. The measured table shows that an index is useful when the same reference is searched many times, not that this simple implementation has a general constant query cost.
+
+\end{solution}
+\clearpage
+
+\question \textbf{Suffixes, tries and trees}
+\begin{parts}
+    \part[5] List the suffixes of the string T = ATATAAT\$.
+    \part[5] Draw the suffix trie for T . Include edge labels. Enumerate your nodes  as $1, 2, \dots |N|$,
+where $|N|$ is the total number of nodes in the trie.
+\part[5] Using the trie, list the repeated substrings of T. (Hint: Repeated sequences in T are shared prefixes of any suffix of T.)
+\part[5] The depth of a node in a tree is the number of edges traversed on the path from
+the root to the node. A branching node is a parent node with more than one child. Can
+the branching node with the maximum depth among all branching nodes in a trie have a
+depth different from the longest repeat in T ? Explain your answer
+\end{parts}
+
+\begin{solution}
+\textbf{(a)} The eight suffixes are:
+\begin{center}
+\begin{tabular}{cl@{\qquad}cl}
+\toprule
+Start & Suffix & Start & Suffix \\
+\midrule
+0 & \texttt{ATATAAT\$} & 4 & \texttt{AAT\$} \\
+1 & \texttt{TATAAT\$}  & 5 & \texttt{AT\$} \\
+2 & \texttt{ATAAT\$}   & 6 & \texttt{T\$} \\
+3 & \texttt{TAAT\$}    & 7 & \texttt{\$} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{(b)} Each path from the root spells a substring. The nodes are numbered breadth-first; child order is \texttt{\$} $<$ \texttt{A} $<$ \texttt{T}.
+
+\begin{center}
+\begin{tikzpicture}[x=1.65cm, y=0.95cm]
+\node[trienode] (n1)  at (0,-2.875) {1};
+\node[trienode] (n2)  at (1, 0)     {2};
+\node[trienode] (n3)  at (1,-1.875) {3};
+\node[trienode] (n4)  at (1,-5.75)  {4};
+\node[trienode] (n5)  at (2,-1)     {5};
+\node[trienode] (n6)  at (2,-2.75)  {6};
+\node[trienode] (n7)  at (2,-5)     {7};
+\node[trienode] (n8)  at (2,-6.5)   {8};
+\node[trienode] (n9)  at (3,-1)     {9};
+\node[trienode] (n10) at (3,-2)     {10};
+\node[trienode] (n11) at (3,-3.5)   {11};
+\node[trienode] (n12) at (3,-6)     {12};
+\node[trienode] (n13) at (3,-7)     {13};
+\node[trienode] (n14) at (4,-1)     {14};
+\node[trienode] (n15) at (4,-3)     {15};
+\node[trienode] (n16) at (4,-4)     {16};
+\node[trienode] (n17) at (4,-6)     {17};
+\node[trienode] (n18) at (4,-7)     {18};
+\node[trienode] (n19) at (5,-3)     {19};
+\node[trienode] (n20) at (5,-4)     {20};
+\node[trienode] (n21) at (5,-6)     {21};
+\node[trienode] (n22) at (5,-7)     {22};
+\node[trienode] (n23) at (6,-3)     {23};
+\node[trienode] (n24) at (6,-4)     {24};
+\node[trienode] (n25) at (6,-7)     {25};
+\node[trienode] (n26) at (7,-4)     {26};
+\node[trienode] (n27) at (7,-7)     {27};
+\node[trienode] (n28) at (8,-4)     {28};
+
+\draw (n1) -- node[elabel,above,pos=0.55] {\$} (n2);
+\draw (n1) -- node[elabel,above,pos=0.55] {A} (n3);
+\draw (n1) -- node[elabel,below,pos=0.55] {T} (n4);
+\draw (n3) -- node[elabel,above,pos=0.6] {A} (n5);
+\draw (n3) -- node[elabel,below,pos=0.6] {T} (n6);
+\draw (n4) -- node[elabel,above,pos=0.6] {\$} (n7);
+\draw (n4) -- node[elabel,below,pos=0.6] {A} (n8);
+\draw (n5) -- node[elabel,above] {T} (n9);
+\draw (n6) -- node[elabel,above,pos=0.6] {\$} (n10);
+\draw (n6) -- node[elabel,below,pos=0.6] {A} (n11);
+\draw (n8) -- node[elabel,above,pos=0.6] {A} (n12);
+\draw (n8) -- node[elabel,below,pos=0.6] {T} (n13);
+\draw (n9)  -- node[elabel,above] {\$} (n14);
+\draw (n11) -- node[elabel,above,pos=0.6] {A} (n15);
+\draw (n11) -- node[elabel,below,pos=0.6] {T} (n16);
+\draw (n12) -- node[elabel,above] {T} (n17);
+\draw (n13) -- node[elabel,above] {A} (n18);
+\draw (n15) -- node[elabel,above] {T} (n19);
+\draw (n16) -- node[elabel,above] {A} (n20);
+\draw (n17) -- node[elabel,above] {\$} (n21);
+\draw (n18) -- node[elabel,above] {A} (n22);
+\draw (n19) -- node[elabel,above] {\$} (n23);
+\draw (n20) -- node[elabel,above] {A} (n24);
+\draw (n22) -- node[elabel,above] {T} (n25);
+\draw (n24) -- node[elabel,above] {T} (n26);
+\draw (n25) -- node[elabel,above] {\$} (n27);
+\draw (n26) -- node[elabel,above] {\$} (n28);
+
+\node[font=\scriptsize, anchor=west] at (1.15, 0)    {suffix 7};
+\node[font=\scriptsize, anchor=west] at (4.15,-1)    {suffix 4};
+\node[font=\scriptsize, anchor=west] at (3.15,-2)    {suffix 5};
+\node[font=\scriptsize, anchor=west] at (6.15,-3)    {suffix 2};
+\node[font=\scriptsize, anchor=west] at (8.15,-4)    {suffix 0};
+\node[font=\scriptsize, anchor=west] at (2.15,-5)    {suffix 6};
+\node[font=\scriptsize, anchor=west] at (5.15,-6)    {suffix 3};
+\node[font=\scriptsize, anchor=west] at (7.15,-7)    {suffix 1};
+\end{tikzpicture}
+\end{center}
+
+The trie has $|N|=28$: 8 leaves and 20 internal nodes, including the root.
+
+\clearpage
+\textbf{(c)} A repeated substring has at least two leaves below its node. The repeated nodes are:
+\begin{center}
+\begin{tabular}{clcl}
+\toprule
+Node & Substring & Occurrences & Starting positions \\
+\midrule
+3  & \texttt{A}   & 4 & 0, 2, 4, 5 \\
+4  & \texttt{T}   & 3 & 1, 3, 6 \\
+6  & \texttt{AT}  & 3 & 0, 2, 5 \\
+8  & \texttt{TA}  & 2 & 1, 3 \\
+11 & \texttt{ATA} & 2 & 0, 2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus the longest repeat is \texttt{ATA}.
+
+\textbf{(d)} No. With a unique terminal \texttt{\$}, the depths are equal. A branching node represents a string followed by different characters, so that string is repeated. Conversely, extend any repeat until two occurrences have different next characters. This must happen because the unique \texttt{\$} ends one occurrence. The resulting node branches. Therefore the deepest branching node has the same depth as the longest repeat. Here it is node 11, \texttt{ATA}, at depth 3.
+\end{solution}
+\clearpage
+
+\question[20] An Illumina FASTQ file has an entry:
+\begin{verbatim}
+@ERR894729.1874/1
+AGTCTGTAAAATGACTCTGA
++
+????BBBBB($$?????$??
+    \end{verbatim}
+    Using the quality score encodings listed \href{https://help.basespace.illumina.com/files-used-by-basespace/quality-scores}{here}, calculate the \textbf{expected} number of sequencing errors in this read.  (Hint: Use the definition of expectation)\footnote{The \texttt{support.illumina.com} link printed on the original handout no longer resolves; per the Piazza clarification I have used \url{https://help.basespace.illumina.com/files-used-by-basespace/quality-scores}, which gives the same Phred+33 table.}
+
+\begin{solution}
+The quality line is Phred+33: under Phred+64, \texttt{\$} and \texttt{(} would give negative scores. Thus $Q=\text{ASCII}-33$ and $P(\text{error})=10^{-Q/10}$.
+
+The quality line has four distinct characters:
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+Character & ASCII & $Q$ & $P(\text{error}) = 10^{-Q/10}$ & Count in the read \\
+\midrule
+\texttt{?} & 63 & 30 & $1.000000\times 10^{-3}$ & 11 \\
+\texttt{B} & 66 & 33 & $5.011872\times 10^{-4}$ & 5 \\
+\texttt{(} & 40 & 7  & $1.995262\times 10^{-1}$ & 1 \\
+\texttt{\$} & 36 & 3  & $5.011872\times 10^{-1}$ & 3 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Let $X_i=1$ when base $i$ is wrong and $0$ otherwise. Then $E[X_i]=P_i$, so for the number of errors $X$,
+\[
+E[X] = \sum_{i=1}^{20} P_i .
+\]
+Grouping equal quality scores,
+\begin{align*}
+E[X] &= 11(1.000000\times 10^{-3}) + 5(5.011872\times 10^{-4}) + 1(1.995262\times 10^{-1}) + 3(5.011872\times 10^{-1}) \\
+     &= 0.011000 + 0.002506 + 0.199526 + 1.503562 \\
+     &= 1.716594 .
+\end{align*}
+
+So about \textbf{1.72 errors} are expected in this 20 bp read.
+\end{solution}
+\clearpage
+
+\question \textbf{Suffix trees: paying less for the same answers.}\\
+Consider $T$ = \texttt{banana\$}.
+\begin{parts}
+    \part[4] Draw the suffix trie of $T$ and the suffix tree of $T$ (collapse every non-branching path of the trie into a single edge). Label suffix-tree edges the way the lecture does: a start position and a length into $T$.
+    \part[3] State the node count of each structure (leaves and internal nodes separately) and confirm the suffix tree obeys the $O(|T|)$ bound given in lecture, where the trie does not.
+    \part[3] A query can end in the "middle" of a suffix-tree edge (an implicit node), and that the four suffix-trie queries (substring / count / longest repeat / suffix) still work. For the query \texttt{an}, name the locus (real node or point inside an edge) and use it to answer: how many times does \texttt{an} occur in $T$?
+\end{parts}
+
+\begin{solution}
+\textbf{(a) Suffix trie.} Nodes are numbered breadth-first, with children ordered \texttt{\$} $<$ \texttt{a} $<$ \texttt{b} $<$ \texttt{n}.
+\begin{center}
+\begin{tikzpicture}[x=1.5cm, y=0.9cm]
+\node[trienode] (m1)  at (0,-3)     {1};
+\node[trienode] (m2)  at (1, 0)     {2};
+\node[trienode] (m3)  at (1,-1.5)   {3};
+\node[trienode] (m4)  at (1,-4)     {4};
+\node[trienode] (m5)  at (1,-5.5)   {5};
+\node[trienode] (m6)  at (2,-1)     {6};
+\node[trienode] (m7)  at (2,-2)     {7};
+\node[trienode] (m8)  at (2,-4)     {8};
+\node[trienode] (m9)  at (2,-5.5)   {9};
+\node[trienode] (m10) at (3,-2)     {10};
+\node[trienode] (m11) at (3,-4)     {11};
+\node[trienode] (m12) at (3,-5)     {12};
+\node[trienode] (m13) at (3,-6)     {13};
+\node[trienode] (m14) at (4,-1.5)   {14};
+\node[trienode] (m15) at (4,-2.5)   {15};
+\node[trienode] (m16) at (4,-4)     {16};
+\node[trienode] (m17) at (4,-6)     {17};
+\node[trienode] (m18) at (5,-2.5)   {18};
+\node[trienode] (m19) at (5,-4)     {19};
+\node[trienode] (m20) at (5,-6)     {20};
+\node[trienode] (m21) at (6,-2.5)   {21};
+\node[trienode] (m22) at (6,-4)     {22};
+\node[trienode] (m23) at (7,-4)     {23};
+
+\draw (m1) -- node[elabel,above,pos=0.55] {\$} (m2);
+\draw (m1) -- node[elabel,above,pos=0.55] {a} (m3);
+\draw (m1) -- node[elabel,below,pos=0.55] {b} (m4);
+\draw (m1) -- node[elabel,below,pos=0.55] {n} (m5);
+\draw (m3) -- node[elabel,above,pos=0.6] {\$} (m6);
+\draw (m3) -- node[elabel,below,pos=0.6] {n} (m7);
+\draw (m4) -- node[elabel,above] {a} (m8);
+\draw (m5) -- node[elabel,above] {a} (m9);
+\draw (m7) -- node[elabel,above] {a} (m10);
+\draw (m8) -- node[elabel,above] {n} (m11);
+\draw (m9) -- node[elabel,above,pos=0.6] {\$} (m12);
+\draw (m9) -- node[elabel,below,pos=0.6] {n} (m13);
+\draw (m10) -- node[elabel,above,pos=0.6] {\$} (m14);
+\draw (m10) -- node[elabel,below,pos=0.6] {n} (m15);
+\draw (m11) -- node[elabel,above] {a} (m16);
+\draw (m13) -- node[elabel,above] {a} (m17);
+\draw (m15) -- node[elabel,above] {a} (m18);
+\draw (m16) -- node[elabel,above] {n} (m19);
+\draw (m17) -- node[elabel,above] {\$} (m20);
+\draw (m18) -- node[elabel,above] {\$} (m21);
+\draw (m19) -- node[elabel,above] {a} (m22);
+\draw (m22) -- node[elabel,above] {\$} (m23);
+
+\node[font=\scriptsize, anchor=west] at (1.15, 0)   {suffix 6};
+\node[font=\scriptsize, anchor=west] at (2.15,-1)   {suffix 5};
+\node[font=\scriptsize, anchor=west] at (4.15,-1.5) {suffix 3};
+\node[font=\scriptsize, anchor=west] at (6.15,-2.5) {suffix 1};
+\node[font=\scriptsize, anchor=west] at (7.15,-4)   {suffix 0};
+\node[font=\scriptsize, anchor=west] at (3.15,-5)   {suffix 4};
+\node[font=\scriptsize, anchor=west] at (5.15,-6)   {suffix 2};
+\end{tikzpicture}
+\end{center}
+
+\textbf{Suffix tree.} Each non-branching trie path is collapsed into one edge. Each label gives the substring and its (start, length) in $T$.
+\begin{center}
+\begin{tikzpicture}[x=2.5cm, y=1.1cm]
+\node[trienode] (s1)  at (0,-2.25) {1};
+\node[trienode] (s2)  at (1, 0)    {2};
+\node[trienode] (s3)  at (1,-1.5)  {3};
+\node[trienode] (s4)  at (1,-3)    {4};
+\node[trienode] (s5)  at (1,-4.5)  {5};
+\node[trienode] (s6)  at (2,-1)    {6};
+\node[trienode] (s7)  at (2,-2)    {7};
+\node[trienode] (s8)  at (2,-4)    {8};
+\node[trienode] (s9)  at (2,-5)    {9};
+\node[trienode] (s10) at (3,-1.5)  {10};
+\node[trienode] (s11) at (3,-2.5)  {11};
+
+\draw (s1) -- (s2);
+\draw (s1) -- (s3);
+\draw (s1) -- (s4);
+\draw (s1) -- (s5);
+\draw (s3) -- (s6);
+\draw (s3) -- (s7);
+\draw (s5) -- (s8);
+\draw (s5) -- (s9);
+\draw (s7) -- (s10);
+\draw (s7) -- (s11);
+\path (s1) -- node[elabel,above,pos=0.5] {\texttt{\$} (6,1)} (s2);
+\path (s1) -- node[elabel,above,pos=0.5] {\texttt{a} (1,1)} (s3);
+\path (s1) -- node[elabel,below,pos=0.5] {\texttt{banana\$} (0,7)} (s4);
+\path (s1) -- node[elabel,below,pos=0.5] {\texttt{na} (2,2)} (s5);
+\path (s3) -- node[elabel,above,pos=0.5] {\texttt{\$} (6,1)} (s6);
+\path (s3) -- node[elabel,below,pos=0.5] {\texttt{na} (2,2)} (s7);
+\path (s5) -- node[elabel,above,pos=0.5] {\texttt{\$} (6,1)} (s8);
+\path (s5) -- node[elabel,below,pos=0.5] {\texttt{na\$} (4,3)} (s9);
+\path (s7) -- node[elabel,above,pos=0.5] {\texttt{\$} (6,1)} (s10);
+\path (s7) -- node[elabel,below,pos=0.5] {\texttt{na\$} (4,3)} (s11);
+
+
+\node[font=\scriptsize, anchor=west] at (1.15, 0)   {suffix 6};
+\node[font=\scriptsize, anchor=west] at (2.15,-1)   {suffix 5};
+\node[font=\scriptsize, anchor=west] at (3.15,-1.5) {suffix 3};
+\node[font=\scriptsize, anchor=west] at (3.15,-2.5) {suffix 1};
+\node[font=\scriptsize, anchor=west] at (1.15,-3)   {suffix 0};
+\node[font=\scriptsize, anchor=west] at (2.15,-4)   {suffix 4};
+\node[font=\scriptsize, anchor=west] at (2.15,-5)   {suffix 2};
+\end{tikzpicture}
+\end{center}
+
+\textbf{(b)} With $|T| = 7$:
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+ & Leaves & Internal (incl.\ root) & Total \\
+\midrule
+Suffix trie & 7 & 16 & 23 \\
+Suffix tree & 7 & 4  & 11 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The suffix tree has one leaf per suffix and at most $n-1$ internal nodes, so it has at most $2n-1=13$ nodes here. Its 11 nodes satisfy the $O(|T|)$ bound. A suffix trie has a node for each distinct substring, so its worst-case size is $\Theta(n^2)$; the 23-node trie already exceeds this 13-node linear bound.
+
+\textbf{(c)} Reading \texttt{a} reaches node 3. The next character, \texttt{n}, is the first character of the edge \texttt{na} from node 3 to node 7. Thus \texttt{an} ends at an implicit node inside that edge. Node 7 has two descendant leaves, for suffixes 3 and 1, so \texttt{an} occurs twice: at positions 1 and 3.
+\end{solution}
+\clearpage
+
+\question \textbf{Suffix arrays: sorted suffixes, no tree required.}\\
+Consider $T\$$ = \texttt{banana\$}.
+\begin{parts}
+    \part[5] Construct the suffix array of $T\$$, i.e. list all suffixes sorted lexicographically ($\$$ smallest) together with their starting positions.
+    \part[6] Trace \texttt{PatternMatchingWithSuffixArray} from lecture to find all occurrences of the query \texttt{an}: show the two binary searches (for \texttt{first} and \texttt{last}) and report the resulting range and positions.
+    \part[4] {\raggedright The lecture gives suffix array query cost as $O(|Query|\log|Genome|)$ against $O(|Genome| \times |Query|)$ for the naive scan, and construction/space cost $\sim 4n$ against $\sim 20n$ for a suffix tree. For a 3 Gbp genome, what is the approximate memory saving (in GB) of using a suffix array instead of a suffix tree, using the constants given in lecture?\par}
+\end{parts}
+
+\begin{solution}
+\textbf{(a)} Sorting the seven suffixes with \texttt{\$} $<$ \texttt{a} $<$ \texttt{b} $<$ \texttt{n}:
+\begin{center}
+\begin{tabular}{ccl}
+\toprule
+Rank $i$ & \texttt{SA[i]} & Suffix \\
+\midrule
+0 & 6 & \texttt{\$} \\
+1 & 5 & \texttt{a\$} \\
+2 & 3 & \texttt{ana\$} \\
+3 & 1 & \texttt{anana\$} \\
+4 & 0 & \texttt{banana\$} \\
+5 & 4 & \texttt{na\$} \\
+6 & 2 & \texttt{nana\$} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\[
+\texttt{SA} = [\,6,\ 5,\ 3,\ 1,\ 0,\ 4,\ 2\,]
+\]
+
+\textbf{(b)} The sorted suffixes beginning with \texttt{an} form one contiguous interval. The two binary searches find its first and last ranks.
+
+\emph{Search 1, for \texttt{first}} (leftmost rank whose 2-character prefix is not below \texttt{an}), starting from $\texttt{min}=0$, $\texttt{max}=7$:
+\begin{center}
+\begin{tabular}{ccccll}
+\toprule
+Step & \texttt{min} & \texttt{max} & \texttt{mid} & Prefix at \texttt{SA[mid]} & Test and update \\
+\midrule
+1 & 0 & 7 & 3 & \texttt{an} (suffix 1) & \texttt{an} $>$ \texttt{an}? no $\rightarrow$ \texttt{max} $= 3$ \\
+2 & 0 & 3 & 1 & \texttt{a\$} (suffix 5) & \texttt{an} $>$ \texttt{a\$}? yes $\rightarrow$ \texttt{min} $= 2$ \\
+3 & 2 & 3 & 2 & \texttt{an} (suffix 3) & \texttt{an} $>$ \texttt{an}? no $\rightarrow$ \texttt{max} $= 2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\texttt{min} $=$ \texttt{max} $= 2$, so $\texttt{first} = 2$.
+
+\emph{Search 2, for \texttt{last}} (leftmost rank whose prefix is strictly above \texttt{an}), starting from $\texttt{min}=2$, $\texttt{max}=7$:
+\begin{center}
+\begin{tabular}{ccccll}
+\toprule
+Step & \texttt{min} & \texttt{max} & \texttt{mid} & Prefix at \texttt{SA[mid]} & Test and update \\
+\midrule
+1 & 2 & 7 & 4 & \texttt{ba} (suffix 0) & \texttt{an} $<$ \texttt{ba}? yes $\rightarrow$ \texttt{max} $= 4$ \\
+2 & 2 & 4 & 3 & \texttt{an} (suffix 1) & \texttt{an} $<$ \texttt{an}? no $\rightarrow$ \texttt{min} $= 4$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\texttt{min} $=$ \texttt{max} $= 4$, so $\texttt{last} = 4$.
+
+The range is $[2,4)$, giving $\texttt{SA}[2]=3$ and $\texttt{SA}[3]=1$. Thus \texttt{an} occurs twice, at positions 1 and 3.
+
+\textbf{(c)} With $n = 3 \times 10^9$ and the constants from lecture,
+\begin{align*}
+\text{suffix array} &\approx 4n = 4 \times 3\times 10^9 = 1.2\times 10^{10}\ \text{bytes} = 12\ \text{GB},\\
+\text{suffix tree}  &\approx 20n = 20 \times 3\times 10^9 = 6.0\times 10^{10}\ \text{bytes} = 60\ \text{GB}.
+\end{align*}
+The suffix array saves \textbf{48 GB}.
+\end{solution}
+\clearpage
+
+\question \textbf{The FM-index: searching without ever building $M$.}\\
+Take Genome\$ $=$ \texttt{mississippi\$} (12 characters, 0-indexed). Unlike Q4/Q5, you are \emph{not} given the BWT here. Throughout, define $\text{Occ}(c,i)$ as the number of occurrences of $c$ in $L[0:i]$ (i.e. rows $0$ through $i-1$, excluding row $i$).
+\begin{parts}
+    \part[4] Construct the suffix array of Genome\$ (list starting positions in sorted order), and from it write out $F$ (the First column) and $L = \text{BWT}$.
+    \part[3] Compute $C[c]$ for each distinct symbol $c$ appearing in Genome\$ (how many characters of Genome\$ are lexicographically smaller than $c$).
+    \part[5] Using a checkpoint interval of $k=4$ rows (store $\text{Occ}(c,i)$ only at $i = 0,4,8,\dots$, scan the rest), compute $\text{Occ}(\texttt{s}, 9)$ by hand: state the nearest checkpoint at or below row 9, the stored count there, and the scan of leftover positions.
+    \part[5] Run backward search for the query \texttt{issi}: maintain the half-open interval $[sp,ep)$ using $LF(i) = C[c] + \text{Occ}(c,i)$, extending one character to the left at a time. Report the interval after each step and the final count of occurrences. Verify your count against the suffix array from part (a).
+    \part[3] For a checkpoint interval of $k$ rows on a BWT of length $n$, give a formula (in terms of $n$, $k$, and alphabet size $\sigma$) for the number of stored checkpoint counts, and state the resulting worst-case number of positions scanned per $\text{Occ}$ query. What value of $k$ balances these two costs (up to constants)?
+\end{parts}
+
+\begin{solution}
+The alphabet order is \texttt{\$} $<$ \texttt{i} $<$ \texttt{m} $<$ \texttt{p} $<$ \texttt{s}.
+
+\textbf{(a)} Sorting the twelve suffixes:
+\begin{center}
+\begin{tabular}{cclcc}
+\toprule
+Row $i$ & \texttt{SA[i]} & Suffix & $F[i]$ & $L[i] =$ Genome\$$[\texttt{SA[i]}-1]$ \\
+\midrule
+0  & 11 & \texttt{\$}            & \texttt{\$} & \texttt{i} \\
+1  & 10 & \texttt{i\$}           & \texttt{i} & \texttt{p} \\
+2  & 7  & \texttt{ippi\$}        & \texttt{i} & \texttt{s} \\
+3  & 4  & \texttt{issippi\$}     & \texttt{i} & \texttt{s} \\
+4  & 1  & \texttt{ississippi\$}  & \texttt{i} & \texttt{m} \\
+5  & 0  & \texttt{mississippi\$} & \texttt{m} & \texttt{\$} \\
+6  & 9  & \texttt{pi\$}          & \texttt{p} & \texttt{p} \\
+7  & 8  & \texttt{ppi\$}         & \texttt{p} & \texttt{i} \\
+8  & 6  & \texttt{sippi\$}       & \texttt{s} & \texttt{s} \\
+9  & 3  & \texttt{sissippi\$}    & \texttt{s} & \texttt{s} \\
+10 & 5  & \texttt{ssippi\$}      & \texttt{s} & \texttt{i} \\
+11 & 2  & \texttt{ssissippi\$}   & \texttt{s} & \texttt{i} \\
+\bottomrule
+\end{tabular}
+\end{center}
+\[
+\texttt{SA} = [\,11,\ 10,\ 7,\ 4,\ 1,\ 0,\ 9,\ 8,\ 6,\ 3,\ 5,\ 2\,], \qquad
+F = \texttt{\$iiiimppssss}, \qquad L = \texttt{BWT} = \texttt{ipssm\$pissii}.
+\]
+
+\textbf{(b)} $C[c]$ is the number of characters smaller than $c$:
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+$c$ & \texttt{\$} & \texttt{i} & \texttt{m} & \texttt{p} & \texttt{s} \\
+\midrule
+count & 1 & 4 & 1 & 2 & 4 \\
+$C[c]$ & 0 & 1 & 5 & 6 & 8 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{(c)} For $k=4$, the checkpoints are $0,4,8,12$. For \texttt{s}:
+\[
+\text{Occ}(\texttt{s},0) = 0, \quad \text{Occ}(\texttt{s},4) = |\texttt{ipss}|_\texttt{s} = 2, \quad \text{Occ}(\texttt{s},8) = |\texttt{ipssm\$pi}|_\texttt{s} = 2, \quad \text{Occ}(\texttt{s},12) = 4 .
+\]
+For $\text{Occ}(\texttt{s},9)$, use checkpoint 8, where the count is 2. The remaining position is $L[8]=\texttt{s}$:
+\[
+\text{Occ}(\texttt{s},9) = \underbrace{2}_{\text{checkpoint at } 8} + \underbrace{1}_{L[8]=\texttt{s}} = \mathbf{3}.
+\]
+
+\textbf{(d)} Start with $[sp,ep)=[0,12)$ and read \texttt{issi} from right to left. At each step, $sp \leftarrow C[c]+\text{Occ}(c,sp)$ and $ep \leftarrow C[c]+\text{Occ}(c,ep)$.
+
+\emph{Step 1, $c = \texttt{i}$.} $\text{Occ}(\texttt{i},0) = 0$ and $\text{Occ}(\texttt{i},12) = 4$, so
+\[
+sp = 1 + 0 = 1, \qquad ep = 1 + 4 = 5, \qquad [1,5) \text{, 4 rows.}
+\]
+\emph{Step 2, $c = \texttt{s}$, matched suffix \texttt{si}.} $\text{Occ}(\texttt{s},1) = |\texttt{i}|_\texttt{s} = 0$ and $\text{Occ}(\texttt{s},5) = |\texttt{ipssm}|_\texttt{s} = 2$, so
+\[
+sp = 8 + 0 = 8, \qquad ep = 8 + 2 = 10, \qquad [8,10) \text{, 2 rows.}
+\]
+\emph{Step 3, $c = \texttt{s}$, matched suffix \texttt{ssi}.} $\text{Occ}(\texttt{s},8) = 2$ and $\text{Occ}(\texttt{s},10) = |\texttt{ipssm\$piss}|_\texttt{s} = 4$, so
+\[
+sp = 8 + 2 = 10, \qquad ep = 8 + 4 = 12, \qquad [10,12) \text{, 2 rows.}
+\]
+\emph{Step 4, $c = \texttt{i}$, matched \texttt{issi}.} $\text{Occ}(\texttt{i},10) = |\texttt{ipssm\$piss}|_\texttt{i} = 2$ and $\text{Occ}(\texttt{i},12) = 4$, so
+\[
+sp = 1 + 2 = 3, \qquad ep = 1 + 4 = 5, \qquad [3,5) \text{, 2 rows.}
+\]
+The count is $ep - sp = 5 - 3 = \mathbf{2}$.
+
+Rows 3 and 4 of the suffix array are positions 4 and 1, and both suffixes start with \texttt{issi}. This confirms the count.
+
+\textbf{(e)} Each checkpoint stores one count for each symbol. There are $\lfloor n/k\rfloor+1$ checkpoint rows, so the number of stored counts is
+\[
+\sigma \left( \left\lfloor \frac{n}{k} \right\rfloor + 1 \right) \approx \frac{\sigma n}{k}.
+\]
+An $\text{Occ}$ query starts at the preceding checkpoint and scans at most $k-1$ positions.
+
+Balancing stored counts against scan length gives
+\[
+\frac{\sigma n}{k} = k \quad\Longrightarrow\quad k = \Theta\!\left(\sqrt{\sigma n}\right),
+\]
+For a fixed DNA alphabet, this is $k=\Theta(\sqrt n)$.
+\end{solution}
+\clearpage
+
+\question \textbf{Multimapping and MAPQ.}\\
+Lecture defines $\text{MAPQ} = -10\log_{10}P(\text{alignment is in the wrong place})$, estimated from the score gap between the best and second-best alignment. A read aligner reports four reads from the same sample, with $P(\text{wrong})$ estimated as below:
+\begin{center}
+\begin{tabular}{lccc}
+\hline
+Read & Best-hit locations & $P(\text{wrong})$ & MAPQ \\
+\hline
+A & 1 & $10^{-4}$ & \\
+B & 3 (equally good) & $2/3$ & \\
+C & 1 & $10^{-2}$ & \\
+D & 2 (equally good) & $1/2$ & \\
+\hline
+\end{tabular}
+\end{center}
+\begin{parts}
+    \part[4] Fill in the MAPQ column for all four reads.
+    \part[3] A downstream variant caller only trusts reads with $\text{MAPQ} \geq 30$. Which of A--D pass this filter? Is it possible for \emph{any} read that multimaps to $\geq 2$ equally good locations to ever pass a MAPQ $\geq 30$ filter? Justify using the formula.
+    \part[4] Read D's underlying alignment score (before converting to a probability) is actually just as high as read A's at its best location, only $P(\text{wrong})$ differs. Explain, in terms of what MAPQ is actually measuring, why a "good" raw alignment score does not guarantee a high MAPQ.
+    \part[4] Reads C and D are paired-end mates from the same fragment (C is read 1, D is read 2). If the aligner instead uses the constraint that both mates must align within a fixed insert-size window on the same chromosome, and only one placement of D satisfies this constraint given C's location, what would you expect to happen to D's MAPQ, and why? State the general principle this illustrates about how paired-end information reduces multimapping ambiguity.
+\end{parts}
+
+\begin{solution}
+\textbf{(a)} Substituting into $\text{MAPQ} = -10\log_{10}P(\text{wrong})$:
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Read & Best-hit locations & $P(\text{wrong})$ & MAPQ \\
+\midrule
+A & 1 & $10^{-4}$ & $-10\log_{10}10^{-4} = \mathbf{40}$ \\
+B & 3 & $2/3$     & $-10\log_{10}0.6667 = \mathbf{1.76}$ \\
+C & 1 & $10^{-2}$ & $-10\log_{10}10^{-2} = \mathbf{20}$ \\
+D & 2 & $1/2$     & $-10\log_{10}0.5 = \mathbf{3.01}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+For tied placements, $P(\text{wrong})=(m-1)/m$, giving $2/3$ for B and $1/2$ for D.
+
+\textbf{(b)} MAPQ $\geq30$ requires $P(\text{wrong})\leq10^{-3}$. Only \textbf{A} passes.
+
+For $m\geq2$ tied locations,
+\[
+P(\text{wrong}) = \frac{m-1}{m} \geq \frac{1}{2}
+\quad\Longrightarrow\quad
+\text{MAPQ} \leq -10\log_{10}\tfrac{1}{2} = 3.01 .
+\]
+The best tied case is $m=2$, with MAPQ 3.01.
+
+\textbf{(c)} An alignment score measures fit at one location; MAPQ measures confidence in that location. D ties at two locations, so its score gap is zero and its MAPQ is low despite its high best score.
+
+\textbf{(d)} D's MAPQ should increase: only one placement fits C's chromosome and insert-size constraint, so the tie is removed. Its exact new MAPQ cannot be calculated. A well-supported mate can reduce repeat ambiguity.
+\end{solution}
+\clearpage
+
+\question \textbf{One read, many isoforms.}\\
+A single gene can produce multiple mRNA isoforms via alternative splicing (e.g. the NTNG1 example from lecture, where exons 5--9 are optionally spliced in or out across 9 isoforms). Suppose a gene has two isoforms:
+\begin{center}
+Isoform 1: exons 1-2-3-4\\
+Isoform 2: exons 1-2-4 (exon 3 skipped)
+\end{center}
+\begin{parts}
+    \part[4] A sequenced read maps entirely within exon 1. Can you tell which isoform it came from? Explain.
+    \part[4] A sequenced read spans the exon 2/exon 4 junction (a ``splice junction read''). What does this read tell you that an exon-body read cannot, and which isoform(s) is it consistent with?
+    \part[3] Lecture states that DNA-seq aligners cannot be used as-is for RNA-seq reads and that RNA-seq aligners must be ``splice-aware.'' Explain why a standard BWT/FM-index aligner built only from the genome sequence would fail on the exon 2/exon 4 junction read above.
+    \part[4] In general, why is assigning a read to a single isoform an ambiguous problem rather than a deterministic one, even when every read aligns perfectly to the genome?
+\end{parts}
+
+\begin{solution}
+\textbf{(a)} No. Exon 1 occurs unchanged in both isoforms, so the read is consistent with either one.
+
+\textbf{(b)} The read shows that exon 2 joins directly to exon 4, so exon 3 was skipped. It is consistent with \textbf{isoform 2 only}. Unlike an exon-body read, it identifies an exon-to-exon connection.
+
+\textbf{(c)} A genome-only FM-index finds contiguous genomic strings. At the source locus, the exon 2/exon 4 junction is interrupted by exon 3 and introns, so an end-to-end exact search fails when it reaches the junction. A splice-aware aligner maps the two read parts separately and treats the long genomic gap as an intron.
+
+\textbf{(d)} Isoforms often share much of their sequence. Here, reads in exons 1, 2, or 4 fit both isoforms, even if they align perfectly to the genome. A read in exon 3 or across a distinguishing junction can identify isoform 1; the 2/4 junction identifies isoform 2. RNA-seq methods therefore use all reads together to estimate isoform abundances and distribute ambiguous reads probabilistically.
+\end{solution}
+
+\end{questions}
+
+\end{document}

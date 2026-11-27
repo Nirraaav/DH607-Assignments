@@ -1,0 +1,59 @@
+rows before filtering: 854383
+rows after  filtering: 246959
+taxon
+Eukaryote       5461
+Prokaryote    187919
+Virus          53579
+
+(a) summary of Genes
+Min.             1.0
+1st Qu.       1129.0
+Median        2950.0
+Mean          3348.2
+3rd Qu.       4794.0
+Max.       4736081.0
+
+(b) 99.5% quantile of Genes
+99.5%  22354.21
+
+(c) rows retained: 245724   dropped: 1235
+taxon
+Eukaryote       4226
+Prokaryote    187919
+Virus          53579
+largest gene counts that were dropped:
+               #Organism/Name     taxon     Genes
+                Lynx pardinus Eukaryote 4736081.0
+                Marmota monax Eukaryote 3977180.0
+    Mytilus galloprovincialis Eukaryote 2396836.0
+Olea europaea subsp. europaea Eukaryote 2120687.0
+           Solea senegalensis Eukaryote 1304884.0
+
+(d) log-log fit of genes on genome size, per taxon
+     taxon      n      r  slope  median_genes  median_size_Mb  median_genes_per_Mb
+ Eukaryote   4226 -0.033 -0.027       11542.0          37.774              312.957
+Prokaryote 187919  0.971  0.943        3833.0           4.020              977.037
+     Virus  53579  0.926  1.082          12.0           0.018              906.692
+
+(e) eukaryotes by Group
+               n  median_size_Mb  median_genes  median_genes_per_Mb
+Group                                                              
+Protists   289.0            30.4        8266.0                276.7
+Fungi     2852.0            33.7       10815.0                348.8
+Other       14.0            45.4       11871.5                343.8
+Plants      84.0           246.0       10540.5                 66.8
+Animals    987.0          1010.7       15313.0                 15.6
+
+(e) the low-lying band of eukaryotic entries (Genes < 100)
+     #Organism/Name   Group  Size (Mb)  Genes Proteins
+   Aedes albopictus Animals   1344.160   37.0       13
+        Bombyx mori Animals    461.705   37.0       13
+       Rhea pennata Animals   1269.020   13.0       13
+   Falco peregrinus Animals   1311.600   37.0       13
+Ictalurus punctatus Animals    842.943   37.0       13
+Tribolium castaneum Animals    241.861   37.0       13
+Group
+Animals     105
+Fungi        17
+Plants        5
+Protists      3
